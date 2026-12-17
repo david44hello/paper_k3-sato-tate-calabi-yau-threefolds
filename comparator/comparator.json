@@ -1,0 +1,37 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "K3SatoTate",
+  "definition_names": [],
+  "theorem_names": [
+    "K3SatoTate.sec4_4_semicircle_probability",
+    "K3SatoTate.thmA_moment_even_neg",
+    "K3SatoTate.thmA_moment_odd_neg",
+    "K3SatoTate.thmA_moment_even_pos",
+    "K3SatoTate.thmA_moment_odd_pos",
+    "K3SatoTate.thmA_mean_variance_fourth",
+    "K3SatoTate.sec4_4_no_atom_sign_half",
+    "K3SatoTate.sec4_4_det_neg",
+    "K3SatoTate.sec4_4_chebU_generating",
+    "K3SatoTate.thmA_law_neg",
+    "K3SatoTate.thmA_law_pos",
+    "K3SatoTate.thmA_trace_law_pos",
+    "K3SatoTate.sec4_4_sign_density_neg",
+    "K3SatoTate.sec4_4_sign_density_pos",
+    "K3SatoTate.sec7_5_support",
+    "K3SatoTate.thmB_sign_density",
+    "K3SatoTate.thmB_measure_bound",
+    "K3SatoTate.thmB_sharp",
+    "K3SatoTate.sec10_3_support",
+    "K3SatoTate.thmC_sign_density",
+    "K3SatoTate.thmC_measure_bound",
+    "K3SatoTate.thmC_sharp",
+    "K3SatoTate.sec8_betti_test",
+    "K3SatoTate.sec8_odd_lift_trace"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

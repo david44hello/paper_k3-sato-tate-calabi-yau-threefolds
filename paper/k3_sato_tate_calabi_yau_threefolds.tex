@@ -1,0 +1,814 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\hypersetup{
+  pdftitle={Sato-Tate Conjecture Proved for K3 Surfaces of Picard Rank at Least 18 over the Rationals},
+  pdfauthor={Dave Goel}
+}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+\newcommand{\stmtname}{}
+\theoremstyle{definition}
+\newtheorem*{stmtplain}{\stmtname}
+\newenvironment{stmt}[2][]{\renewcommand{\stmtname}{#2}\if\relax\detokenize{#1}\relax\begin{stmtplain}\else\begin{stmtplain}[#1]\fi}{\end{stmtplain}}
+
+\title[Sato--Tate for K3 surfaces of Picard rank at least 18]{Sato--Tate Conjecture Proved for K3 Surfaces of Picard Rank at Least 18 over the Rationals}
+\author{Dave Goel}
+\subjclass[2020]{Primary 11F80, 14J28; Secondary 11R45, 14J32}
+\keywords{Sato--Tate conjecture, K3 surfaces, Calabi--Yau threefolds, Frobenius distribution, potential automorphy, Kuga--Satake construction, Asai $L$-functions}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize First version: December 17, 2026. This version: December 17, 2026.
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+We prove the Sato--Tate conjecture for the transcendental cohomology of every projective K3 surface over \(\mathbb Q\) of geometric Picard rank at least 18. For rank 18 with only scalar Hodge endomorphisms we obtain Haar equidistribution of the full Frobenius conjugacy classes in \(\mathrm{SO}(4)\) or \(\mathrm O(4)\), according as the determinant is trivial or nontrivial. The connected law distinguishes the two spin factors even when the characteristic polynomial does not. On the positive determinant component the normalized trace is distributed as the product of two independent semicircle variables on \([-2,2]\). On the negative component, when present, it has a single semicircle law. The fourth moments are 4 and 2, and the reductions have geometric Picard ranks 18 and 20, respectively, in relative density one.
+
+The laws hold over totally real or CM fields \(F\) as well, requiring the determinant field to be totally real or CM only in the scalar rank-18 case. Let \(R/F\) be totally real or CM Galois, \(K/F\) Galois with an abelian normal subgroup and nilpotent quotient, and \(Y\) a cyclic tower over any intermediate field of \(R/F\). For every \(Y\subseteq M\subseteq YRK\) we prove the joint law with every conjugacy class of \(\operatorname{Gal}(YRK/M)\), retaining the actual component constraints.
+
+Over totally real fields we also prove full Chebotarev--Sato--Tate for rigid Calabi--Yau threefolds in these towers. For \(h^{2,1}=1\) we prove meromorphic continuation and completed twisted functional equations for \(H^3\), its primitive exterior square, their tensor products and symmetric squares, and compute class moments by pole orders. With full connected derived group \(\mathrm{Sp}_4\) the two normalized traces have mean zero and identity covariance. Each sign of the first has lower density at least \((21-6\sqrt6)/100\) in every class, sharp given these moments and the compact support.
+
+For K3 surfaces of rank 17 over totally real fields we construct an odd symplectic spin lift when every real conjugation has trace 1 on the determinant twist of the transcendental \(H^2(1)\). Trace \(-3\) obstructs such a lift. Under the trace-one condition we obtain completed twisted equations for the five and its tensor, exterior and symmetric squares, mean zero and second moment one, and lower densities \(1/40\) and \(1/24\) for positive and negative oriented trace. Key steps of the proofs are verified in Lean.\footnotemark
+\end{abstract}
+\footnotetext{The full arithmetic theorems remain outside Lean 4. Given the stated character means, eventually nonempty samples and Weil trace bounds, Lean verifies the two trace laws and sign densities in Section 4.4. It also verifies the moments in (1.4). Given the moment identities and trace bounds, Lean proves lower bounds for the densities of the strict signs, sharp for probability measures on the stated supports. They are $(21-6\sqrt{6})/100$ for either sign in Theorem B and $1/40$ and $1/24$ for positive and negative oriented trace in Theorem C. Lean also verifies the trace calculations behind the obstruction in Section 8. The proofs were checked with lake comparator using nanoda 0.4.32. Lean source: \url{https://github.com/david44hello/paper_k3-sato-tate-calabi-yau-threefolds/tree/v1/lean}}
+
+\newpage
+\setcounter{tocdepth}{1}
+\tableofcontents
+
+\section{Introduction}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{K3 surfaces.} We determine the distribution of normalized transcendental Frobenius classes for all projective K3 surfaces over the rationals of geometric Picard number at least eighteen. The problem in dimension four includes two ordered spin factors. On the other component one must instead measure a return to the ordering field.
+\item
+  \textbf{Threefolds.} We treat the full distribution for rigid Calabi--Yau threefolds over totally real fields. In third Betti number four, the missing regularity of a tensor square can be bypassed using the primitive exterior square. We obtain completed equations, class moments and an optimal implication of five moment identities for the two trace signs.
+\item
+  \textbf{Geometric Picard number seventeen.} We isolate a real obstruction to an odd symplectic lift, construct a local principally polarized model when the signs permit, and descend a five-dimensional representation by varying quadratic fields. This gives completed equations and moments under the stated sign hypothesis.
+\end{itemize}
+
+\subsection{Counting fields and classes}
+
+All varieties are smooth and projective over number fields. In talking about Calabi--Yau threefolds we use only the specified Hodge numbers of the third cohomology, including \(h^{3,0}=1\). Picard numbers are geometric. For a prime \(v\) write \(q_v\) for its absolute norm. Omit the finitely many primes of bad reduction or ramification relevant to a given test. Use geometric Frobenius on cohomology. Write \(G_F\) for the absolute Galois group and \(c\) for the inverse cyclotomic character, taking value \(q_v\) at a good Frobenius away from the coefficient prime. A weight \(w\) arithmetic parameter is normalized by dividing its good roots by \(q_v^{w/2}\). Throughout, a line means a one-dimensional representation. A native Hecke character is defined on the field in use.
+
+A tower is a finite succession of cyclic extensions, possibly empty. A solvable Galois extension is a tower by refinement. Use finite Galois extensions \(R/F\) and \(K/F\), with \(F\) and \(R\) totally real or CM, and \(\operatorname{Gal}(K/F)\) having an abelian normal subgroup with nilpotent quotient. There is no signature or disjointness requirement on \(K\). Take
+\[
+ F\subseteq X_0\subseteq R,\qquad Y/X_0\ \text{a tower},\qquad
+ Y\subseteq M\subseteq P=YRK,\quad \Gamma=\operatorname{Gal}(P/M). \tag{1.1}
+\]
+A finite record means the finite quotient in which Frobenius is also observed. In analytic assertions allow every complex representation of \(\Gamma\) and the pullback by norm of any unitary Hecke character of \(Y\). If \(M=Y\) this is an arbitrary native line. No origin over \(F\) is imposed on it.
+
+For a compact group \(C\) of normalized cohomology over \(F\), retain the component quotient \(C/C^0\). Enlarge the record to include its field when necessary, as specified below. Let \(\kappa\) be the component map on \(\Gamma\). Then the joint group is
+\[
+ J=\{(g,h)\in C\times\Gamma:gC^0=\kappa(h)\}.                           \tag{1.2}
+\]
+One can start with such a refinement and project away any added marks. Fix a coefficient embedding into the complex numbers and a single identification of the algebraic group with its model. The compact group is a maximal compact of the complex algebraic monodromy after weight normalization. For odd weight use the kernel of the similitude with the indicated finite components, as made explicit in \S{}7. At each good prime the normalized semisimple class has a representative in the compact group. The constructions below also determine its conjugacy class in \(J\), with no independent reordering of the spin factors from prime to prime.
+
+By a full law we mean that for every continuous class function \(f\) on \(J\) and every class \(\mathcal C\) of \(\Gamma\),
+\[
+ \lim_{x\to\infty}
+ \frac{\sum_{q_v\le x,\ h_v\in\mathcal C} f(g_v,h_v)}
+ {\#\{v:q_v\le x,\ h_v\in\mathcal C\}}
+ =\frac{|\Gamma|}{|\mathcal C|}
+   \int_J\mathbf1_{\mathcal C}(h)f(g,h)\,d(g,h).                           \tag{1.3}
+\]
+Here \(v\) runs over primes of \(M\), \(g_v\) is the compact coordinate, \(h_v\) is the finite one and the integral uses Haar probability. This includes conditions distinguishing kinds of conjugacy which merge after forgetting the finite data. By Chebotarev the denominator is asymptotic to \((|\mathcal C|/|\Gamma|)\operatorname{Li}(x)\). For a coarser record use the inverse image of the class. All density assertions are for fixed fields.
+
+\subsection{Results}
+
+\begin{stmt}[transcendental Sato--Tate]{Theorem A}
+Let \(X/F\) be a K3 surface with \(\rho\ge18\). Take the orthogonal complement \(V\) of the geometric divisor classes in \(H^2(1)\). The law (1.3) holds for \(V\) in (1.1) with one qualification. When \(\rho=18\) and the rational Hodge endomorphisms of the transcendental structure are scalars, the field of the determinant of \(V\) must be totally real or CM. Over \(\mathbb Q\) this is automatic. In that case the compact group over \(F\) is \(\mathrm{SO}(4)\) or \(\mathrm O(4)\) according to the determinant. Conditional on its sign the two trace laws, even moments and geometric Picard numbers of reductions in density one are
+\[
+ \begin{array}{c|c|c|c}
+   \det & \text{trace} & \text{moment of order }2j & \rho_{\mathrm{red}}\\ \hline
+   +1 & xy & C_j^2 & 18\\
+   -1 & x & C_j &20
+ \end{array}
+ \qquad C_j=\frac1{j+1}\binom{2j}{j}.                                  \tag{1.4}
+\]
+Here \(x,y\) are independent with density \(\sqrt{4-x^2}/(2\pi)\) on \([-2,2]\). A row applies only when that component occurs. Section 5 describes the remaining groups. For the law on the full \(H^2(1)\) we require in addition that the finite action on the geometric N\'eron--Severi group be visible in the record, possibly after an allowed refinement. This suffices, in particular, if its field of definition over \(F\) is totally real or CM, or has Galois group with an abelian normal subgroup and nilpotent quotient.
+\end{stmt}
+
+\begin{stmt}{Theorem B}
+Over a totally real \(F\), the normalized third cohomology of every rigid Calabi--Yau threefold satisfies (1.3). For \(h^{2,1}=1\), let \(V\) be the normalized four and \(W\) its primitive exterior square. The standard products, all pair products of these inputs, and their exterior and symmetric squares have finite-order meromorphic continuation and the completed equations of \S{}6 with the twists of (1.1). The first and second trace moments in each class are given by the signed pole multiplicities in \S{}7, including for reducible systems. Formula (7.3) gives numerical values once the pole orders are known, as in \S{}7.4. If the connected derived group on the four is \(\mathrm{Sp}_4\), the two traces are centered with identity covariance. Each strict sign of the first has lower natural density at least \((21-6\sqrt6)/100\) in each class. This is optimal for measures with those moments on the symplectic support.
+\end{stmt}
+
+\begin{stmt}{Theorem C}
+Let \(F\) be totally real and let \(\rho=17\) for a K3 surface over \(F\). Write \(V\) as in Theorem A and \(W=(\det V)V\). Suppose every real conjugation has trace one on \(W\). The completed functions of \(V\), its tensor square, exterior square and symmetric square, with the twists in (1.1), have meromorphic continuation and the prescribed functional equations. They are units on both closed exteriors after removal of the twisted invariant line in the tensor and symmetric squares. In each class the normalized transcendental trace has mean zero and second moment one. For the oriented trace the lower densities of the two strict signs are at least \(1/40\) and \(1/24\), respectively. Section 8 proves the exact sign criterion for an odd spin lift. No full five-dimensional equidistribution is asserted.
+\end{stmt}
+
+\subsection{Earlier work and method}
+
+Zarhin and Tankeev identify the connected monodromy used here \cite[{Theorems 12--13 and Corollary 14}]{Ch}. The specialization results of Charles \cite[{Theorem 1}]{Ch} and the jump character of Costa, Elsenhans and Jahnel \cite[{Theorem 2.4.4}]{CEJ} explain the relation of the determinant to Picard rank. In particular the jump on the negative side has a geometric antecedent. Elsenhans and Jahnel \cite{EJ} study predicted trace distributions and numerical evidence. The problem here is the prime distribution of the full class, including tests beyond the characteristic polynomial, with a fixed variety and changing prime. In the scalar four-dimensional case a characteristic polynomial is invariant under interchanging the two ordered binary factors. A character with unequal ordered indices can distinguish them.
+
+For historical context, Chao Gu \cite{Gu} announces potential modularity in Picard ranks at least seventeen over totally real fields. We make no priority claim for that assertion. Our arguments are independent of the announcement. Potential automorphy alone leaves the distribution in the original classes unresolved.
+
+For the threefolds, \cite[{Corollary 2.3}]{PT} already gives meromorphic continuation and the functional equation of the untwisted \(L(H^3,s)\) over the original totally real field. For a rigid threefold, potential automorphy applied to the symmetric powers in the irreducible case, and character theory in the induced case, already give the usual unconditioned law. Here we treat the relative laws in towers, the twisted products and the resulting class moments.
+
+Sections 2--5 prove Theorem A. The two parts of the argument are the Kuga--Satake realization over a field with an ordering and the analytic separation of the two tensor induction signs on the counting field. The latter is needed because prime ideals above inert primes have relative degree two, invisible to a density-one argument upstairs. Sections 6--7 prove Theorem B using the simultaneous potential automorphy of regular pure systems \cite{PT} before forming tensor products. For Theorem C the spin system has repeated Hodge weights. Sections 8--10 instead use the ordinary lifting theorems of \cite{BCGP}. We give the auxiliary construction including its local models and the passage back to the five. The two finite projections used here are proved in \S{}\S{}3 and 6.
+
+\section{The transcendental lattice and its spin factors}
+
+Let \(X\) be a projective K3 surface over a number field \(F\). Fix compatible algebraic closures and a complex embedding of the algebraically closed coefficient field at one auxiliary prime \(\ell\). Use geometric Frobenius. In \(H^2(1)\) remove the span of geometric divisors by orthogonal complement, obtaining \(V\) of rank \(n=22-\rho\). This has weight zero, with its orthogonal form. Its determinant \(\delta\) has order at most two. Write \(D/F\) for the extension that kills it, possibly trivial. The good polynomials, including the determinant, are independent of the auxiliary prime by smooth proper comparison over finite fields and the finite integral action on divisors. We discard finitely many places throughout.
+
+\textbf{Main case.} Suppose \(n=4\) and the Hodge endomorphism field of the transcendental lattice is \(\mathbb Q\). Over \(D\) there are two rank-two systems \(A,B\) coming from first cohomology with number field coefficients, strongly irreducible with labelled weights \(\{0,1\}\) in the convention giving inverse cyclotomic weight one. Write \(c\) for inverse cyclotomic. At the chosen coefficient place we have
+\[
+ \det A=\det B=d=c\epsilon,\qquad
+ V|_{G_D}= (A\otimes B)d^{-1},\qquad
+ \epsilon\ \text{of finite order}.                                      \tag{2.1}
+\]
+Here \(G_D\) denotes the absolute Galois group. The connected derived image of the pair is the product of the special linear groups, also on every finite extension. The ordering matters, even when the characteristic polynomial by itself cannot distinguish it. For \(D\ne F\) the two projective systems are exchanged by the other coset, and over \(F\)
+\[
+ V=\operatorname{As}^{+}_{D/F}(A)\otimes c^{-1}\eta                     \tag{2.2}
+\]
+for a finite character \(\eta\) of \(G_F\). Tensor induction with the unsigned exchange is denoted by \(\operatorname{As}^{+}\). The character need not be specified by a choice of square roots of local scalars.
+
+\subsection{Published geometric input}
+
+We use the Hodge group theorem of Zarhin \cite[{\S{}\S{}1.5 and 2.2}]{Zar} and the K3 Mumford--Tate theorem of Tankeev \cite{Tan}, in the form \cite[{Theorems 12--13 and Corollary 14, pp. 6--8}]{Ch}. After the Tate twist the connected algebraic group is the identity component of the centralizer of the Hodge endomorphism field in the orthogonal group. Indeed the polarized transcendental structure is simple, since the Hodge plane lies in one simple summand and any orthogonal residual summand would be algebraic by the Lefschetz theorem on classes of type \((1,1)\). Its endomorphism algebra is totally real or CM. For rational scalar endomorphisms in dimensions three through five we obtain the whole special orthogonal group, irreducible on the standard module. In even dimension four the two possibilities for the full group are then distinguished exactly by the determinant. A finite extension preserves the connected group, since finitely many translates of a smaller-dimensional closed set cannot cover it. No condition on the signature of \(D\) is needed in this construction. The totally real or CM condition in Theorem A enters in \S{}3 for the pair of independent factors.
+
+We use the Kuga--Satake comparison of Andr\'e \cite[{Main Lemma 1.7.1 and Variant 4.1.5}]{And} as recorded in \cite[{Corollary 4.2.9, \S{}4.2.4 after Lemma 4.2.15, Lemmas 4.2.20--21 and proof of Lemma 4.2.22}]{Pat}. In particular the geometric comparison of Lemma 4.2.21 does not assume scalar endomorphisms. The input from the Kuga--Satake construction is the following. After a finite extension the even Clifford representation for the transcendental part, with scalars extended to split its algebra, is realized in abelian first cohomology, with the spin action covering the orthogonal action. This is the transcendental version of Andr\'e's construction as recorded there. Working after an extension suffices for that assertion. In particular one does not need a rational splitting of the Clifford algebra, a Shioda--Inose structure or an elliptic curve over \(D\) realizing either plane.
+
+Here is the lifting detail. Over \(D\) lift the special orthogonal representation into the general spin group. The central obstruction for the spin double cover can be represented by a continuous sign cocycle, using continuous local sections and a clopen partition. Tate vanishing for the discrete trivial module \(\mathbb Q/\mathbb Z\) \cite[{Theorem 2.1.1}]{Pat} kills it with a finite-valued scalar cochain. The resulting Clifford norm is finite. Use the central character adjustment of \cite[{Lemma 4.2.21}]{Pat} to make this norm \(c\) times a finite character. This only needs a square root on the torsion-free pro-unit factor, which at two is generated topologically by \(5\). On a common extension the lift differs from the geometric one by a central character with finite square, hence becomes that lift on a further finite extension. This explains why an arbitrary finite extension in the geometric input is harmless. No claim of total reality of this extension is used.
+
+In rank four the general spin group over algebraically closed coefficients is the group of pairs of invertible binary matrices of equal determinant. The vector representation acts on homomorphisms between the planes, equivalently by their tensor divided by the determinant. Thus both halves occur in abelian first cohomology after finite restriction and give (2.1) on the original \(G_D\). Projection to the two adjoint groups is the quotient of \(\mathrm{SO}_4\) by its central signs. Full connected image there forces the connected derived group upstairs to be the whole \(\mathrm{SL}_2\times\mathrm{SL}_2\) by the central isogeny. This proves independence without trying to exclude conjugacy of the planes under an automorphism of the coefficient field. Such coefficient conjugacy is not a linear intertwiner.
+
+\subsection{Verifying the coefficient systems}
+
+For each half, choose a finite extension over which it occurs in the first cohomology of an abelian variety. By induction and Frobenius reciprocity it occurs over \(D\) in the first cohomology of its Weil restriction \(C\). This is a semisimple representation by Faltings \cite{Fa}. With algebraically closed coefficients its commutant is
+\[
+                \operatorname{End}^0_D(C)^{\mathrm{op}}
+                         \otimes\overline{\mathbb Q}_\ell.
+\]
+Choose matrix units after splitting the rational semisimple algebra over a number field and take a primitive idempotent in the appropriate factor. Any two primitive idempotents there have isomorphic images, so even a multiplicity causes no descent problem. This gives an actual coefficient summand for each prime of one number field. For an extension \(D'/D\) the dimension of its endomorphism space is the dimension of the corner cut out by the same idempotent in the analogous algebra over \(D'\), independent of coefficient place. It equals one by connected irreducibility at the chosen place. Thus absolute irreducibility on every open subgroup holds at every coefficient place.
+
+For precision, the characteristic polynomials of these summands are compatible. Their power traces are traces of an idempotent times powers of Frobenius. Expand it in rational endomorphisms, clear denominators, and specialize at good reduction. Each composed endomorphism has an integral characteristic polynomial independent of the auxiliary prime by \cite[{\S{}19}]{Mum}. Use the Frobenius pullback on cohomology, or the equivalent characteristic-polynomial convention, and take linear combinations before using Newton identities. The same argument with the identity gives the rank. The determinant relation \(c\epsilon\) at the one place therefore holds everywhere by the good polynomials and Chebotarev after adjoining the finite values to the coefficients. Good reduction supplies crystallinity outside finitely many residue characteristics. At every label the two weights belong to \(\{0,1\}\) and sum to one by the determinant. Consequently these really are strongly irreducible very weakly compatible systems in the sense of \cite[{\S{}7.1}]{ACC}, of arithmetic weight one and labelled weights \(0,1\). The automorphy argument can use the single chosen place for comparisons. It does not require compatible choices of a spin lift separately at every prime.
+
+\subsection{Restoring the exchange sign}
+
+An element of determinant minus one on the vector space exchanges the two simple ideals of the special orthogonal Lie algebra. Indeed the swap on the tensor of the two binary spaces has determinant minus one, and the connected group preserves both ideals. Hence for \(\tau\notin G_D\) the projective action \(A^\tau\) is isomorphic to the projective action of \(B\), since all automorphisms of the binary adjoint group over algebraically closed coefficients are inner. Their scalar difference is a character whose square is a ratio of conjugate determinants, hence finite. Now \(V\) and \(\operatorname{As}^{+}(A)c^{-1}\) agree on some normal open subgroup of \(G_F\). Their restrictions there are irreducible. The line of intertwiners carries a character of the finite quotient. This proves (2.2), including its value on the other coset up to the resulting \textbf{global} line. In particular the sign is not picked separately at each inert prime.
+
+\subsection{Other small ranks}
+
+For rank three the endomorphism field is rational. Indeed a totally real endomorphism field needs transcendental dimension at least three over that field. In dimension one the Hodge plane cannot fit in its distinguished real summand, and in dimension two the connected orthogonal group is a torus, contradicting a totally real endomorphism field by simplicity and the CM characterization. More explicitly, an irreducible faithful module of a rational torus is one-dimensional over its commuting field. A CM endomorphism field has even degree. This argument also leaves just the rational, imaginary quadratic and quartic CM cases in rank four. A rank-two transcendental structure is of CM type. Here one can also see the group directly, since the Hodge circle is nontrivial and fills the special orthogonal torus.
+
+Apply the same spin construction over \(F\) to \(\delta V\) in rank three, using the geometric comparison after killing \(\delta\) on a finite extension. The special orthogonal projection is the adjoint of a single binary \(A\) and
+\[
+                      V=\delta\,\operatorname{Sym}^2 A/ \det A.          \tag{2.3}
+\]
+In rank four with imaginary quadratic endomorphisms the connected group over algebraically closed coefficients is \(\mathrm{GL}_2\) acting by the standard and its dual. Its derived Lie algebra is one of the two simple ideals in \(\mathfrak{so}_4\), as the vector module restricts to two copies of the plane, whereas a diagonal simple algebra would give a three and a line. Thus an orientation reversal cannot normalize it. Here \(D=F\), and in the spin pair one plane is active with connected derived group \(\mathrm{SL}_2\) and the other is toric projectively. The lifting argument only used the geometric comparison of Lemma 4.2.21, which is stated without the scalar-endomorphism assumption. The idempotent argument applies to the active plane. On the other plane the two lines over a subgroup of index at most two are geometric characters, with infinite-order ratio by the nontrivial projective torus. We will only need these characters, not an irreducible system for that plane.
+
+For rank four with quartic CM multiplication, and for rank two, the connected group is a maximal torus in the orthogonal group by the same centralizer calculation. Its normalizer modulo that torus embeds in the signed permutation group on respectively two or one inverse pairs, a 2-group. These cases need only Hecke characters after finite change.
+
+\section{Symmetric powers and the two tensor induction signs}
+
+Throughout, \(F\) is totally real or CM. Let \(D/F\) be trivial or quadratic, also totally real or CM. Take a finite Galois totally real or CM extension \(R/F\) containing \(D\), and a finite Galois extension \(K/F\) of any signature whose group has an abelian normal subgroup with nilpotent quotient. In particular \(K/F\) may be metabelian. A tower is a finite succession of cyclic extensions, possibly empty. Use
+\[
+ T/F\ \text{a tower},\quad T\subseteq E\subseteq TR,\quad
+ Y/E\ \text{a tower},\qquad Y\subseteq M\subseteq P=YRK.                 \tag{3.1}
+\]
+Take primes of \(M\) ordered by absolute norm. Allow any finite-dimensional complex representation of \(\operatorname{Gal}(P/M)\) and the norm pullback of any unitary Hecke line on \(Y\). When \(M=Y\) the line is arbitrary there. In prime means without lines this includes every relative class by character expansion. One may start again with a larger \(R\) or \(K\) and inflate the test, retaining the old \(E,Y,M\).
+
+Use the binary systems of \S{}2 on \(D\), or more generally strongly irreducible rank-two very weakly compatible systems of labelled weights \(\{0,1\}\), pure of weight one with determinant a finite character times inverse cyclotomic. In \cite[{\S{}7.1, pp. 1084--1085}]{ACC} the semisimple members have common good polynomials outside a fixed finite set and the coefficient characteristic. Crystallinity and the labelled weights at that characteristic are required on a density-one set of rational primes, and the determinant weight at every coefficient place. Strong irreducibility requires irreducibility on a density-one set separately over each finite extension. Applying \cite[{Lemma 7.1.1}]{ACC} over each such extension gives irreducibility there at every coefficient place. Hence the connected projective image is \(\mathrm{PGL}_2\), since a proper connected subgroup would preserve a line. For a pair require the product of the two special linear groups in the connected image at a common coefficient place. At good primes normalize both planes to weight zero by dividing by the positive square root of the norm. Denote these normalized prescriptions by \(U,W\). Symmetric powers below refer to the normalized lists.
+
+\begin{stmt}[prime tests]{Lemma 3.1}
+For each of the following prescriptions the partial Euler product over \(M\) with the allowed twists is meromorphic on the plane and a unit on the line of one. Its first prime traces have mean zero. The same assertions hold after any finite enlargement of the common omissions.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  On the ordered side use
+  \[
+                  \operatorname{Sym}^a U\otimes\operatorname{Sym}^b W,
+                  \quad a,b\ge0,\quad a+b>0.                           \tag{3.2}
+  \]
+  A missing index needs no corresponding system. This prescription can be used directly if \(D=F\), or over the ordered field by starting with \(YD\) in place of \(Y\). It can also be induced from \(D\) to \(F\) and restricted to the counting field.
+\item
+  For \(D/F\) quadratic and \(W\) the conjugate of \(U\) with independent connected factors, use either of the signs of tensor induction
+  \[
+                  \operatorname{As}^{\pm}_{D/F}
+                       (\operatorname{Sym}^a U),\qquad a>0.             \tag{3.3}
+  \]
+  When the quadratic algebra splits, use (3.2) with the two conjugate factors. All these prescriptions commute with restriction and are interpreted via unramified parameters. Their meaning for a Frobenius power is the corresponding power of the parameter.
+\end{enumerate}
+\end{stmt}
+
+\subsection{Obtain compatible cusps over the fields that will actually occur}
+
+First choose the finite list of systems and exponents, including the conjugates needed. Enlarge \(R\) by an imaginary quadratic if needed, so \(R\) is CM. Restrict the systems to \(R\). They are strongly irreducible very weakly compatible systems in \cite[{\S{}7.1}]{ACC}, abbreviated ACC here. Apply Theorem 7.1.11, printed p.~1095, simultaneously to the positive exponents. Use \(R\) for its upper initial field, the empty initial prime set and trivial initial avoidance. For CM \(F\) take \(F\) for the lower field. For totally real \(F\) take a CM quadratic \(F_1/F\) in \(R\), including an imaginary quadratic over the rationals in \(R\) if necessary. The sufficient field \(H\) is itself admissible as final field by the disjointness and unramified clauses of the theorem. It is Galois over \(F\) also in the second case. Complex conjugation stabilizes the CM field \(H\) and represents the other coset over \(F_1\). This proves the normality. The prescribed symmetric powers on \(H\) have cuspidal realizations of weight zero. See also the normalization in the proof of ACC Corollary 7.1.13. A different \(H\) may be used for each finite list.
+
+For every solvable \(J\le\operatorname{Gal}(H/F)\), put \(Z=H^J\). The requisite cusps exist over \(ZD\), with their prescribed good lists. In fact descend from \(H\) to \(ZD\) by cyclic prime steps. All fields are totally real or CM, since a CM normal closure over the rationals has central complex conjugation. An upper cusp is invariant by its prescribed lists, so has a cyclic descent by \cite[{Ch. III, Theorems 4.2 and 5.1}]{AC}. The descent is regular algebraic of weight zero. On restriction to the complex Weil groups the exponents are the distinct progression for the indicated symmetric power, also at real places becoming complex. In rank \(a+1\) the Tate shift on local parameters is \(-a/2\), giving precisely the arithmetic roots. The central character is finite in unitary normalization by the upper comparison.
+
+Apply \cite[{Theorem A}]{HLTT} to this regular descent. The attachment on the upper subgroup agrees with the prescribed arithmetic symmetric power by good comparison, Chebotarev and semisimplicity. Use the coefficient prime with connected derived group containing the special linear group, so the symmetric power stays irreducible on opens. The intertwining line thus gives a character of the cyclic step. Twisting the descent by its inverse supplies the correct lower lists before continuing. This argument uses only the good comparisons. A cyclic change farther up any tower stays cuspidal. A first splitting would give a nontrivial self twist by a prime cyclic character. Comparing the arithmetic traces at good primes would give that self twist on a system irreducible on the character kernel, contradicting Schur's lemma. The same reasoning applies whenever the starting systems have this open irreducibility property, as in \S{}2.
+
+\subsection{Finite projection before the analytic comparison}
+
+A finite twist over \(M\) can be induced to \(Y\) by tensor projection, with the native line on \(Y\) outside induction. For partial products this is the local induction identity away from ramification. Inflate to the group \(G\) of \(YHK/Y\). This uses the actual compositum, without a disjointness hypothesis. Resolve the trivial character of its image in \(\operatorname{Gal}(H/F)\) by integral Brauer induction \cite{SeR}. An induced line there pulls back to induction from the preimage \(\Delta\) of an elementary subgroup \(J\). The corresponding field is \(YH^J\). Indeed the stabilizer of this compositum is exactly that preimage. Multiply by the finite test restricted to \(\Delta\).
+
+The group \(\Delta\) embeds into \(J\times\operatorname{Gal}(K/F)\), so it is abelian by nilpotent.
+
+\begin{stmt}[subnormal induction]{Lemma 3.2}
+If \(A\triangleleft\Delta\) is abelian and \(\Delta/A\) is nilpotent, every irreducible complex representation of the finite group \(\Delta\) is induced from a line on a subnormal subgroup. The chain can be refined to have prime cyclic quotients.
+\end{stmt}
+
+\begin{proof}
+Take one \(A\)-weight. Its stabilizer \(I\) contains \(A\) and is subnormal because every subgroup of the finite nilpotent quotient is subnormal. The weight spaces are permuted transitively, so the representation is induced from the action of \(I\) on the chosen space. That action is irreducible and has nilpotent image, since \(A\) acts by scalars and \(I/A\) is nilpotent.
+
+For the remaining assertion pass to the faithful image. In a nonabelian nilpotent group a noncentral element central modulo the center generates with the center an abelian normal subgroup acting nonscalarly. Induce from a proper weight stabilizer and iterate. All stabilizers in the nilpotent group are subnormal. Pull back the chains and induce in stages. Solvability permits refinement to prime cyclic steps.
+\end{proof}
+
+\begin{stmt}[fields of the projection]{Lemma 3.3}
+Put \(Z=H^J\) and let \(X\) be the fixed field in \(R\) of the restriction of \(\operatorname{Gal}(TR/E)\). Then \(E=TX\) and \(YH^J/Z\) is a tower.
+\end{stmt}
+
+\begin{proof}
+Restriction embeds \(\operatorname{Gal}(TR/T)\) into \(\operatorname{Gal}(R/F)\). The stabilizer of \(TX\) in the former group is exactly \(\operatorname{Gal}(TR/E)\). Moreover \(J\) fixes \(X\) since its elements come from automorphisms fixing \(Y\). Thus \(X\subseteq Z\). The extension \(Y/X\) is a tower, first by scalar extension of \(T/F\) and then by the assumption on \(Y/E\). Extending scalars again to \(Z\) gives the result.
+\end{proof}
+
+By Lemmas 3.2 and 3.3 the test reduces to signed products with native lines on fields \(Z'\) reached by towers from \(YH^J\). For the ordered start \(YD\) the same argument applies, now with \(D\) fixed. In all cases the actual cusps of \S{}3.1 exist on \(Z'D\). For an induced test use the ordinary induction and restriction formula, with two conjugate tests in the split case.
+
+\subsection{Resolving the boundary on each term}
+
+The ordered test is a standard or Rankin--Selberg product on the ordered field. For two positive powers there is no translated duality even with a unitary line. A match forces equality of the endomorphism traces on good Frobenius elements since the scalar disappears. These traces compare arithmetically without any half-norm shift. On a connected derived product the first special linear factor acts nontrivially by conjugation on one endomorphism space and trivially on the other. Chebotarev in the common finite extension rules out equality. A positive power has rank at least two so a lone standard product has no character pole. Standard and Rankin theory gives meromorphy and nonvanishing on the right boundary, for example \cite[{Lecture 4, Theorems 4.1--4.3}]{Co}. Deleting finitely many factors does not introduce boundary zeros. The local unitary generic exponents have absolute value strictly below one half, including for an isobaric constituent in the cyclic changes. For two cusps their sum is strictly below one.
+
+\begin{stmt}[separation of signs]{Lemma 3.4}
+If \(Z'D/Z'\) is quadratic, both partial Asai products in (3.3), twisted by any unitary line of \(Z'\), are separately holomorphic and nonzero on the line of one.
+\end{stmt}
+
+\begin{proof}
+Put the lower line into the Asai product by extending it along the diagonal embedding of id\`ele classes. This embedding is injective since an upper global element represented diagonally is fixed by the quadratic involution. The image is closed by compactness of the norm-one part and properness on positive moduli. Extension of unitary characters of closed subgroups gives the upper line. Its tensor induction is the lower line by the transfer map in class field theory. Include the negative sign by extending also the quadratic character. Conjugate duality of the resulting cusp, even after an imaginary translation, is impossible by the same endomorphism comparison on \(Z'D\) with the other plane.
+
+Here are details of the normalization for the two separate holomorphy assertions. Write \(E'/k\) for this quadratic extension, \(\theta\) for its involution, \(\delta\) for its character and \(\pi\) for the upper cusp. For the given unitary line \(\chi\) choose two lines \(\lambda_+\) and \(\lambda_-\) of \(E'\) restricting on the diagonal to \(\chi\) and \(\chi\delta\), respectively. Both desired factors are positive Asai products for the twists \(\pi\lambda_\pm\). On an element outside the subgroup the transfer evaluates the upper line on the square of the element. This gives the indicated restriction of the upper line, with only one copy of the lower twist. On the subgroup use the product with its conjugate. This checks the interpretation at all good primes.
+
+Normalize each upper cusp on the single diagonal group of positive real scalars by a norm power \(|\det|^{it}\). This translates the Asai variable by \(2it\). We do not need to make the central character trivial on a product of archimedean connected groups. In particular the twist may have an angular component. For the nonconjugate-dual Asai theorem compare \cite[{Remark 4.2 and Theorem 4.3(1)}]{GrS}. To specify precisely the partial-product input with the diagonal convention we use \cite[{\S{}\S{}2.2.6, 4.1.2, 4.3.2, 6.2.3 and \S{}6.3, pp. 287--288 after (6.3.0.8)}]{BCZ} and \cite[{Lemma 5.2(4), proof at (28)}]{FL}. There is only one cuspidal block, so the star-regularity condition between distinct blocks is empty. The normalized and translated cusp cannot be conjugate self-dual by the endomorphism comparison. Hence the set of pole indices in \cite[{p. 287}]{BCZ} is empty. The partial product is meromorphic on the plane and holomorphic for \(\Re s>0\).
+
+One can also see the exclusion in the integral (28) of \cite{FL}. The possible residue at one is a constant Eisenstein residue times the diagonal period. A nonzero period implies duality of the two unramified components at split places by the invariant pairing on the diagonal. Primes over split places have full density upstairs. The equality of the two endomorphism characters there contradicts the connected-product calculation, since a failure of equality on the compact Galois image contains a nonempty open set detectable on a finite quotient by Chebotarev. This reasoning is unchanged by the translations.
+
+Undo the shifts separately. For common sufficiently large omissions the product of the two partial factors is the partial Rankin product of \(\pi\) and \(\pi^\theta\) twisted by \(\chi\circ N_{E'/k}\). This follows by inducing the restriction of the tensor induction, or directly by pairing the opposite signs at inert primes and the two factors at split primes. That Rankin product is a unit on the line of one. The two separate holomorphy assertions therefore make each factor a unit there. Added good omissions can be restored since the prescribed roots have modulus one. This argument requires no local identification at an omitted ramified prime.
+\end{proof}
+
+\subsection{Prime means}
+
+Signed integral projection preserves meromorphy and local invertibility along the entire boundary. At good primes all prescribed roots have modulus one and the ranks are fixed for each test. In the logarithmic derivative, prime powers of exponent two or greater converge absolutely for real part greater than one half. To the real and imaginary first-prime coefficients separately add a sufficiently large constant times the ordinary positive prime coefficients, using the conjugate Dirichlet series for the two parts. Wiener--Ikehara \cite{Ko}, subtraction and partial summation give an unweighted sum \(o(\operatorname{Li}(x))\) through norm \(x\). This proves the lemma. In particular the inert tests count \textbf{lower} primes. Counting the upper primes alone by their own norm would lose them entirely.
+
+\section{The scalar four-dimensional law}
+
+\begin{stmt}[scalar case of Theorem A]{Theorem 4.1}
+Let \(X/F\) be a projective K3 surface over a totally real or CM number field, with geometric Picard number 18 and only scalar rational Hodge endomorphisms of the transcendental part. Let \(V\) be the transcendental summand of \(H^2(1)\) and let \(D\) cut out its determinant. Assume \(D\) is totally real or CM. \textbf{This always holds over the rationals.} Use all fields in (3.1), with \(D\) included in \(R\). Write \(\Gamma=\operatorname{Gal}(P/M)\) and let \(\delta_M\) on \(\Gamma\) be the restriction of the determinant.
+
+For primes of \(M\) away from the fixed omissions, the joint law of normalized Frobenius and the finite record is Haar measure, pushed to conjugacy classes, on
+\[
+     \mathcal G=\{(g,h)\in\mathrm O(4)\times\Gamma:
+                          \det g=\delta_M(h)\}.                         \tag{4.1}
+\]
+Conjugacy here is by this group. In particular when \(D\subseteq M\) the compact factor has \textbf{special orthogonal} conjugacy classes. More precisely, for any continuous class function on (4.1) the prime mean converges to its Haar integral. This includes the connected case in which some test functions distinguish the two simple factors even though the four-dimensional characteristic polynomial does not.
+\end{stmt}
+
+Take only \(F=M=\mathbb Q\) for the counting field and \(R=D\), \(K=F\) if no extra record is wanted. This proves the full \(\mathrm{SO}(4)\) or \(\mathrm O(4)\) law, according as the determinant is trivial or nontrivial. There is no requirement that the surface come from an abelian surface, admit a Shioda--Inose structure, or have a split rational Clifford algebra.
+
+\subsection{The actual class and the compact tests}
+
+Fix the auxiliary coefficient place and complex embedding as in \S{}2. At good primes take the semisimple conjugacy class. All eigenvalues have absolute value one by the Weil conjectures. Over the complex numbers the diagonal torus on two inverse pairs contains a compact torus of these unitary lists. In the connected group conjugators give the Weyl action by permutations and \textbf{even} inversions of the pairs. This is also the compact Weyl action, so passage to the compact group retains the class. For an orientation reversal conjugacy under \(\mathrm{SO}(4)\) and \(\mathrm O(4)\) coincides, since the element itself centralizes itself and has negative determinant. The eigenvalues are then \(1,-1,u,u^{-1}\) including the limiting repeated cases. The comparison from the algebraic group to a standard orthogonal space uses one fixed isometry. Changing its orientation merely exchanges the two connected labels globally. Choosing an unrelated ordering at each prime would not define this test.
+
+Write \(L_j\) for the \(j\)-th symmetric representation of \(\mathrm{SU}(2)\). The tensor map from two copies of this group onto \(\mathrm{SO}(4)\) has kernel the common sign. Its irreducible characters are indexed by \((a,b)\) of nonnegative integers with even sum and are the products of the characters of \(L_a,L_b\). This follows from the two simple factors and the central kernel. The other component exchanges the indices. In \(\mathrm O(4)\) the unequal pairs give induced representations. The equal pair \((m,m)\) has two extensions differing by determinant. These exhaust the irreducibles by restriction to the index-two subgroup and induction. For an explicit extension take the harmonic tensors
+\[
+     H_m=\operatorname{Sym}^m V-\operatorname{Sym}^{m-2} V,\qquad
+     \sum_{m\ge0}\operatorname{tr}H_m(g)t^m
+                    =\frac{1-t^2}{\det(1-tg)}.                          \tag{4.2}
+\]
+Negative superscripts mean zero. Multiplication by the invariant quadratic tensor identifies the subtracted summand. The highest vector is the \(m\)-th power of a highest decomposable tensor and the dimension left is \((m+1)^2\), proving the claimed restriction. The swap acts by exchange on the two highest tensor factors, fixing the common highest line. For (4.1), or for a finite condition distinguishing the two labels, one should keep the full index-two argument in \S{}4.3.
+
+\subsection{Identifying all tests with analytic lists}
+
+Use (2.1). On the ordered subgroup the character of \((a,b)\) is the trace of
+\[
+       \operatorname{Sym}^{a}A\otimes\operatorname{Sym}^{b}B
+                          \otimes d^{-(a+b)/2}.                          \tag{4.3}
+\]
+Indeed at any element divide both matrices by the same square root of the common determinant. The ambiguity acts trivially. In unitary normalization the remaining character twist is \(\epsilon^{-(a+b)/2}\), a global finite line. For the trivial determinant case no finite covering of the counting field is necessary. For a quadratic determinant, induction of (4.3) from the ordering field gives precisely the unequal-pair representation on the lower group. For the equal pair the two extensions over the lower field are
+\[
+  \operatorname{As}^{+}_{D/F}(\operatorname{Sym}^m A)
+      \otimes c^{-m}\eta^m,\qquad
+  \delta\otimes\operatorname{As}^{+}_{D/F}(\operatorname{Sym}^m A)
+      \otimes c^{-m}\eta^m .                                            \tag{4.4}
+\]
+To see the first identity take the quotient in (4.2) on the tensor model (2.2). The map taking a pure power of a decomposable tensor to the two pure powers is the natural surjection to the product of the two symmetric spaces. Its kernel is the determinant quadric times the preceding symmetric space, by evaluating on rank-one tensors and comparing dimensions. The quadric is the orthogonal form up to scalar by irreducibility on the ordered subgroup. The map commutes with exchange. In particular the exponent of the lower line in (4.4) is \(m\). No local choices of an Asai sign are made.
+
+Each tower restriction of (4.3) or (4.4) is evaluated by the same formulas, with the norm factors taken at the current prime. At an inert prime its squared Frobenius is at the upper norm \(q^2\), so the arithmetic twist \(c^{-m}\) exactly removes the weight of the return. The two projective factors are independent on every finite extension by \S{}2. Thus Lemma 3.1 gives zero first-prime means for the nonconstant connected modes with every permitted finite twist. A finite line on \(D\) in (4.3) can be kept as a native line on the ordered base. More explicitly for an unequal pair induced down to \(M\) with \(D\not\subset M\), first pass to \(MD\), restrict the finite twist and use the ordered test with base \(YD\). Norm transfer and ordinary induction give the result. At nonsplit primes the induced trace is zero. If a mode of the ordered group is instead taken alone with \(D\subset M\), the same ordered test applies directly.
+
+\subsection{Why this is the joint law, including markings}
+
+If \(\delta_M\) is trivial, (4.1) is a direct product and the ordered characters multiplied by irreducible finite characters suffice. If it is nontrivial, put \(\Gamma_0=\ker\delta_M\). The normal subgroup of index two is \(\mathrm{SO}(4)\times\Gamma_0\). Its irreducibles are a pair label times a finite irreducible \(\tau\). If the conjugated type differs, induce it. For a nonconstant pair the corresponding prime mean is zero by the ordered test at \(MD\) with the character \(\tau\) of \(\operatorname{Gal}(P/MD)\). Equivalently the trace sums over split primes at the two markings, while the relative degree-two primes upstairs contribute \(O(\sqrt{x})\) to the sum through norm \(x\). The underlying count is over \(M\). This works also if conjugation exchanges the finite labels but fixes the pair.
+
+If the type is invariant then \(a=b=m\) and \(\tau\) is invariant. Extend \(\tau\) to \(\Gamma\) by scaling an intertwiner for the other coset to have square the operator of the square of a chosen lift, possible by Schur's lemma. The two extensions of the whole type are (4.2) times this extended finite character, with either determinant sign. For \(m>0\) use (4.4) and the two separate Asai boundary tests of \S{}3. In both cases the mean agrees with integration on the connected subgroup, which has no invariants on the given type. Every type trivial on the connected subgroup factors through \(\Gamma\), handled by Chebotarev. This proves the assertion by compact character approximation. The argument never replaces the joint image by independent signs when the finite field contains the ordering field.
+
+\subsection{Two explicit laws}
+
+Let \(d\mu(x)=\sqrt{4-x^2}\,dx/(2\pi)\) on \([-2,2]\). In each positive-density relative class the limiting trace distribution is as follows.
+
+\begin{itemize}
+\tightlist
+\item
+  At determinant plus it is the product \(xy\) of two independent variables with measure \(\mu\), by the two compact binary factors.
+\item
+  At determinant minus it is a single variable with measure \(\mu\). Indeed on the negative component (4.2) is \(1/(1-zt+t^2)\) with \(z=u+u^{-1}\). The coefficients of positive index have zero mean by (4.4) on that class. They are the monic semicircle polynomials by the recurrence. This determines the law.
+\end{itemize}
+
+Both have mean zero and variance one. Writing \(C_j=\binom{2j}{j}/(j+1)\), the even moments are respectively \(C_j^2\) and \(C_j\) and all odd moments vanish. In particular the fourth moments are four and two. Each sign of the transcendental trace has relative density one half. There is no atom at zero.
+
+There is also a geometric reading of the two distributions. In a density-one subset within each positive-density class the geometric Picard number of the reduction is respectively 18 and 20. Indeed a root of unity in the normalized transcendental list has degree at most four by rationality, a finite choice. On the connected component any specified eigenvalue cuts out a Haar-null locus by the two torus parameters. On the other component the only forced eigenvalues are the two simple ones \(1,-1\) almost surely. All additional root-of-unity conditions are null by the semicircle law. Apply \cite[{Corollary 2}]{ChT} with the correction \cite{ChE} over the finite residue extensions. The two simple eigenvalues contribute their lines on the quadratic residue extension and no other new lines occur on the indicated density-one sets. The old divisor space already has dimension 18 geometrically. This application does not require semisimplicity at a multiple root of unity.
+
+\section{The remaining K3 surfaces of Picard number at least eighteen}
+
+\begin{stmt}[completion of Theorem A]{Theorem 5.1}
+Let \(X\) be a projective K3 surface over the rationals with geometric Picard number at least eighteen. Its normalized transcendental Frobenius classes satisfy the full compact group law on every counting field of (3.1), in every compatible relative conjugacy class. The compact group is the compact form of the algebraic monodromy on the orthogonal complement of the divisors in \(H^2(1)\), using any fixed auxiliary prime, comparison and complex embedding. Every representation of this compact group can be tested, including ones not determined by the vector trace.
+\end{stmt}
+
+More generally the same assertion holds over a totally real or CM field \(F\), with just one restriction. In transcendental dimension four with scalar Hodge endomorphisms, the quadratic field of the determinant, if nontrivial, must be totally real or CM. There is no such restriction in any other case. For a finite record first include the component field, enlarging the record if necessary. In the cases below this is possible by enlarging \(K\) by a finite 2-extension. The compositum still has an abelian normal subgroup with nilpotent quotient by the product and subgroup properties. In the generic four-dimensional case include the determinant in \(R\) as in \S{}4. Original finite conditions are recovered by projection.
+
+Here is the precise meaning of the law. Let \(C\) be the compact group over \(F\), with identity component \(C^0\). Use \(\Gamma=\operatorname{Gal}(P/M)\) as in \S{}3 and denote its component map by \(\kappa\). Use normalized Haar measure on
+\[
+          \{(g,h)\in C\times\Gamma:gC^0=\kappa(h)\}.                      \tag{5.1}
+\]
+Take conjugacy classes in this group. Projection of this measure to any coarser test gives the prediction on that test. The connected algebraic image is unchanged on finite extension. Thus each fibre of the actual finite record has full connected algebraic closure in its component, and (5.1) is the appropriate compact group. The question is the distribution within each such fibre.
+
+\subsection{Three-dimensional transcendental space}
+
+Here the active system uses the base \(F\) in Lemma 3.1. Include the possibly mixed determinant quadratic in the finite record \(K\), without using it for potential automorphy. The connected group is \(\mathrm{SO}(3)\) by \S{}2. If both signs occur, the other component differs by central scalar minus one. In either case the compact group in (5.1) is a product of the special orthogonal group and \(\Gamma\) after multiplying the vector action by its determinant. By (2.3) the nontrivial connected characters are the traces of
+\[
+                       \operatorname{Sym}^{2j}A/(\det A)^j,
+                            \qquad j\ge1.                               \tag{5.2}
+\]
+Indeed these are exactly the even binary representations descending to the adjoint group. Their common weight is zero and the finite determinant correction is a native line from \(F\). Hence Lemma 3.1 annihilates all the nonconstant modes with arbitrary finite weights, leaving Chebotarev on the quotient. On a class of sign \(e\) the trace has law \(e(x^2-1)\) for the semicircle variable of \S{}4. This argument requires no elliptic modularity over the original field.
+
+\subsection{Imaginary quadratic multiplication in dimension four}
+
+In this case (2.1) holds with \(D=F\) and with the active plane \(A\) and passive plane \(B\) of \S{}2.4. Let \(T_1\) be the diagonal circle of the second special unitary group. Then
+\[
+ C^0=(\mathrm{SU}(2)\times T_1)/\langle(-1,-1)\rangle .                  \tag{5.3}
+\]
+Indeed the connected derived action on \(V\) consists of two copies of the first plane and the remaining connected center is the full commuting circle. To normalize this derived subgroup one must preserve the corresponding simple ideal, so no orientation reversal is possible. In \(\mathrm{SO}(4)\) the normalizer of (5.3) is exactly the quotient with \(T_1\) replaced by its normalizer. There is at most one extra component, represented by the usual antidiagonal Weyl element on the passive plane. The corresponding field \(L/F\) is the field ordering the two torus weights, of degree at most two. These statements follow equally for the complex algebraic groups and their compact forms. In an exchanging component the antidiagonal element in the second special linear factor is conjugate under the torus to a compact one since it squares to minus one. In a preserving component all eigenvalues in the two planes after determinant normalization have modulus one by their abelian realizations. Thus the classes used in (5.1) are well-defined.
+
+Irreducibles of (5.3) have indices \((m,j)\) with \(m\ge0\), \(j\in\mathbb Z\) and \(m+j\) even. Their pullback is the \(m\)-th symmetric binary times the \(j\)-th power of the circle. On \(G_L\) let \(\xi\) be the first line of \(B\). The corresponding arithmetic test is
+\[
+        \operatorname{Sym}^m A\,\xi^j d^{-(m+j)/2}.                       \tag{5.4}
+\]
+The line \(\xi\) is geometric as an open restriction constituent of abelian cohomology. It is an algebraic Hecke character in arithmetic convention by \cite[{Chapters II--III}]{SeA}. The exponent of \(d\) is integral. After unitary normalization of \(A\) the remaining line is unitary by purity. It is defined on \(L\) and pulls back to every field used on the ordered side.
+
+If \(m>0\), (5.4) has mean zero with all finite weights over \(ML\) by Lemma 3.1 applied to \(A\) over \(F\), with the counting tower continued to \(YL\), putting \(L\) in \(K\) even if \(L\) has mixed signature and keeping the active system on \(F\). The line comes from \(YL\), which is allowed since \(YL/Y\) is quadratic or trivial. For \(m=0\), \(j\ne0\), the line is a nonzero power of the ratio of the two passive characters. This is infinite on every open subgroup by the connected torus. It cannot be a finite character times an imaginary norm power. Indeed its archimedean type is algebraic and pure of weight zero. An imaginary norm power of that type has exponent zero. Brauer induction with arbitrary finite twists and the Hecke prime theorem therefore give zero mean also here.
+
+To pass to all components, if \(L\subseteq M\) the group (5.1) is the direct product with (5.3). Otherwise apply restriction to the index-two subgroup corresponding to \(ML\). A nonzero \(j\) is exchanged with \(-j\), so all these types with arbitrary finite labels are induced and the preceding ordered calculation suffices. For \(j=0\) the parity forces \(m\) even. The type extends by the active factor alone,
+\(\operatorname{Sym}^m A\,d^{-m/2}\), defined on \(F\). Every irreducible above it is this extension times an irreducible of \(\Gamma\), by taking the multiplicity space. Thus Lemma 3.1 applies over \(M\) for \(m>0\). The remaining tests are purely finite. In particular there is no need to infer an active trace law on an inert set by counting primes upstairs. The vector trace on the exchanging component vanishes identically, whereas the full conjugacy class still varies.
+
+\subsection{Torus cases}
+
+These are rank two and rank four with quartic CM multiplication on the transcendental part. In the latter case the two independent circles have four distinct weights on the standard space. In both cases the connected group is the maximal torus of \S{}2. The normalizer in the full orthogonal group is the semidirect product with the signed permutation group on the inverse pairs. One sees a section on a hyperbolic basis by interchanging paired vectors and permuting pairs. The actual group is the full inverse image of its component image, since it contains the whole torus. For semisimple Frobenius in any component one can take a compact representative. In fact a monomial matrix with unit-modulus eigenvalues has absolute-value product one on each permutation cycle. In logarithmic coordinates the real absolute-value vector therefore lies in the image of the component minus identity on the torus Lie algebra, by averaging over that component's cyclic group. Positive torus conjugation removes it. Two compact representatives conjugate by the complex torus are already conjugate by the compact torus, by taking absolute values in the conjugacy relation. This argument also applies after coupling with a finite record.
+
+The group (5.1) is now a torus semidirect \(\Gamma\). For an irreducible representation choose a torus weight. It extends trivially on its stabilizer in the section. The representation is induced from that extension times a finite representation of the stabilizer, by decomposing into weight spaces. On the corresponding subgroup field the extended weight is an algebraic character of the algebraic monodromy subgroup. Its Galois character is geometric, since the torus-weight monomial is so after finite restriction, by de Rham comparison for smooth proper cohomology and descent of de Rhamness. It is thus a Hecke character, unitary by purity. A nonzero weight stays infinite on every open subgroup. The same Hecke argument as in \S{}5.2 gives vanishing with the finite label, using integral Brauer to reduce to Hecke characters over finite extensions. Projection back counts the relative degree-one lifts. The zero weights use Chebotarev. For these torus cases this argument even allows arbitrary finite records and arbitrary finite counting extensions.
+
+Together with \S{}4 these cases exhaust the claimed ranks by Zarhin's description in \S{}2. Compact character approximation on (5.1) proves the theorem.
+
+\textbf{Divisor correction.} Write \(N\) for the field cut out by the action on \(\operatorname{NS}(X_{\overline F})\). If \(N\subseteq P\) after a permitted refinement, the finite coordinate gives the full divisor action. Taking its direct sum with the transcendental coordinate gives the law on \(H^2(1)\) by pushforward. One may enlarge \(R\) by a totally real or CM \(N\), or \(K\) by an \(N/F\) with abelian normal subgroup and nilpotent quotient. In the latter case the property is inherited by subgroups of the product. On each refined class the law of \((\#X(\mathbb F_v)-1-q_v^2)/q_v\) is the transcendental trace law translated by the divisor trace, by the trace formula. If the divisor field cannot be included in such a record, we assert only the transcendental law.
+
+\section{Completed products of two regular systems}
+
+\textbf{Inputs.} Let \(F\) be totally real. In this section each input \(U\) is a semisimple pure regular weakly compatible system over \(F\) in the sense of \cite{PT}, of integral weight \(w\). Assume it is symplectic with multiplier \(c^w\) for odd \(w\), or orthogonal with that multiplier for even \(w\), where \(c\) is inverse cyclotomic. Assume the usual geometric infinity types, namely pure of weight \(w\) and given at every embedding by the Hodge pairs with the real action when relevant. When a system is the semisimplification of geometric cohomology, require also purity for its original local parameters, verified in \S{}7 for the applications. Use the actual restricted parameters at all places, including monodromy, and divide by the weight to obtain unitary normalization. At infinity assume determinant compatibility with the global determinant character, automatic in the geometric examples below. The constant line is allowed.
+
+\begin{stmt}[regular inputs]{Theorem 6.1}
+For any two such systems \(U,V\) and every field and twist of (3.1) of \S{}3, with \(D=F\), the completed product for \(U\otimes V\) with that twist has single-valued meromorphic continuation of finite order and satisfies the full equation
+\[
+             \Lambda_M(s,Q)=\left(\prod_v\varepsilon(s,Q_v,\psi_v)\right)
+                                    \Lambda_M(1-s,Q^\vee).               \tag{6.1}
+\]
+In (6.1) the completion includes the archimedean factors, with the conductor in the epsilon product. Here \(Q\) includes the twists and \(\psi_v\) is obtained from the rational standard additive character by local trace. No regularity of \(U\otimes V\) is required.
+
+If one input has rank greater than one and stays absolutely irreducible on all opens at a chosen coefficient place, its \textbf{completed standard} product with those twists has no zeros or poles on the two closed exteriors \(\Re s\ge1\) and \(\Re s\le0\). For two such inputs of distinct ranks the same holds for the tensor. For equal ranks it suffices that their endomorphism characters differ on every open subgroup at a common coefficient prime. For the self tensor of one normalized such input remove one copy of the line with its finite and Hecke twists first. The remaining quotient has the same exterior assertion. All exterior statements concern products after the specified removals. No entireness inside the strip follows just from integral induction.
+\end{stmt}
+
+\subsection{Potential change with the necessary descent}
+
+We use \cite[{Theorems 1.7 and 2.1 and Corollary 2.2}]{PT}, with the convention there that CM includes totally real. On a totally real field the stated parity of the pairings is exactly the totally odd polarization in their convention. Their theorem handles a finite list simultaneously, without initial irreducibility. Their corollary gives strict purity for the systems. In particular at each finite place the normalized Weil--Deligne parameter is tempered. The same argument can be applied after restricting the entire list to any totally real field.
+
+First resolve the finite record. Induce from \(M\) down to \(Y\) with the line from \(Y\) outside induction. Write \(E=TX\) by restriction to \(R\), so \(Y/X\) is a tower. In the Galois group over \(Y\) of \(P\) resolve the trivial character of the restriction image on \(R\) by integral Brauer and multiply by the finite test. The preimages of elementary subgroups \(J\) have fields \(YR^J\) and are abelian by nilpotent, so the subnormal induction argument of \S{}3.2 gives line tests on towers over \(R^J\). If this last field is CM start at its totally real part and include the quadratic step. Thus only tests on towers \(Z/k\) with native lines remain, for totally real \(k\) extending \(F\). This procedure precedes the choice of potential field.
+
+Over \(k\) apply \cite[{Theorem 2.1}]{PT} to the finite list. We obtain a common Galois extension \(H/k\) and decompositions over \(k\) into systems giving polarizable regular cusps over \(H\). The top can be taken totally real in the totally real case \cite[{Theorem A}]{PT}, and a CM top would also suffice. All intermediate fields of a Galois CM top over \(k\) are real or CM by centrality of complex conjugation in its absolute normal closure. Each listed cuspidal summand has a coefficient place at which its attached representation on \(G_H\) is irreducible by \cite[{Theorem 1.7}]{PT}. Match the coefficient embeddings to the arithmetic good polynomials. This choice can depend on the summand, and by the good matching it gives irreducibility of the prescribed summand restricted to \(H\). If an input stays irreducible on opens at one prime, its decomposition has only one term, since all terms have positive rank at that prime.
+
+For every solvable subgroup \(J'\) of the upper Galois group obtain the prescribed cusps on \(H^{J'}\) one summand at a time. Descend by prime cyclic steps starting at \(H\). The good polynomials over the lower field make the upper cusp invariant. A descent is regular algebraic after the appropriate shift. In rank \(d\) in unitary convention the twist to use for the algebraic attachment is by the norm to the exponent \((d-1-w)/2\), since the twist entering the Tate comparison then has exponent \(-w/2\). At each embedding the infinity exponents on complex restriction descend unchanged. Their integral spacings and purity are read at the top. A real line sign is immaterial to regularity. \cite[{Ch. III \S{}\S{}4--5}]{AC} supplies the cyclic descent. Use \cite[{Theorem A}]{HLTT} on this regular algebraic twist. At the chosen coefficient place the upper restriction is the prescribed irreducible by Chebotarev. The intertwining line gives a character of the cyclic quotient. Remove it by twisting and continue. The corrected good polynomials now identify the semisimplified attachments at every other coefficient place as well.
+
+\subsection{All local parameters, including reducible inputs}
+
+At a finite place use Frobenius-semisimple parameters of the Weil group times the auxiliary \(\mathrm{SL}_2\). Under local Langlands \cite{HT} take a uniformizer to geometric Frobenius. A block with unitary Weil type \(A\), shift \(a\) and auxiliary dimension \(b\) has Weil exponents \(a+(b-1)/2,\ldots,a-(b-1)/2\). Its standard factor is the reciprocal characteristic determinant at \(q^{-s-a-(b-1)/2}\) on \(A^I\) for inertia \(I\). Form the entire tensor parameter before taking the kernel of monodromy. At a cyclic change \cite[{Ch. III, Theorem 5.1}]{AC} restrict the Weil factor and keep the auxiliary factor. For supercuspidals use \cite[{Lemma VII.2.6(5)}]{HT}. The segment formula \cite[{\S{}3, Theorem A(b)(iii)}]{BH} preserves lengths. Parabolic induction and the unitary Shintani assertion \cite[{Theorem D(b) and the paragraph on the real case}]{BH} give the comparison for the constituents in use. At infinity use the real and complex local correspondences with the same norm convention.
+
+Our completion includes the infinite factors and leaves the conductor power in epsilon. For an extension \(b/a\) of local fields and parameters \(U,Q\) over \(a,b\) respectively, tensor projection gives
+\[
+ L_a(s,U\otimes\operatorname{Ind}_{b}^{a}Q)=L_b(s,U|_b\otimes Q).
+\]
+At a split algebra take all components. At a finite place the monodromy kernel commutes with induction and inertia invariants give a Frobenius cycle with the upper return operator. At infinity use gamma duplication. For epsilon the additional induction constant occurs with exponent \(\dim U\dim Q\) \cite[{\S{}5.6}]{Del}, \cite[{Theorem 3.5.3}]{Ta}. Its product over a global extension is one, by the zeta equations and induction of the trivial line with the trace additive characters. Thus identities of induced local parameters, including signed sums, give the prescribed completed equations.
+
+Use the unitary isobaric sum of the corrected cusps. Their unitarity follows from the upper change since the real norm exponent of the central character cannot disappear on restriction. At finite places apply \cite[{Theorem 1, p. 2}]{Va} at an auxiliary prime away from that place to the summands, then sum. This gives the prescribed semisimplified Weil support of the entire input. If the system was constructed by semisimplifying geometric cohomology, no support was lost. For a filtration by invariant subspaces the local Weil traces add, as is seen on the associated Weil--Deligne representations by using a common open inertia subgroup in the monodromy construction. The same observation applies to tensor operations and their characteristic-zero projectors.
+
+All support exponents relative to unitary irreducible Weil types are half-integral by strict purity after normalization. At a finite place a unitary generic automorphic block of length \(b\) has center of absolute real part strictly below one half, by the local unitary classification \cite[{Theorem A}]{TaU}. Since its endpoint differs from its center by \((b-1)/2\), this center has real part zero. Thus the actual parameters too are tempered. Their supports determine all lengths with multiplicity by taking the largest remaining exponent, recovering the corresponding longest strings and subtracting them. This identifies the entire parameter, without having to infer nonzero monodromy from Varma's semisimplified assertion alone. At infinity the complex lists agree. Regularity allows at most one real line on a real Weil group, whose sign is fixed by determinant comparison at good places and uniqueness for Hecke characters. Cyclic changes of all summands now give the correct isobaric sums on every tower over the solvable fixed fields. No cuspidality of the whole sum is needed here.
+
+Resolve the trivial character of \(\operatorname{Gal}(ZH/Z)\) by integral Brauer. Its subgroup fields are \(ZH^{J'}\), towers over the corresponding solvable fixed fields by the actual restriction embedding. The native line is pulled up by norm and multiplied by the inducing line. Thus the required tensor tests are ordinary completed Rankin--Selberg products of pairs of the resulting cusps. Each induction is valid at every completion by local tensor projection, including monodromy. In the epsilon identities the induction constants occur with a common degree and their global product is one, by the two zeta equations with trace-compatible characters. This proves (6.1). The standard and Rankin products have finite order after their finitely many poles are cleared, by their strip bounds and Stirling on the exteriors. Use \cite[{Lecture 4, Theorems 4.1--4.3}]{Co} and \cite{GS}. Finite meromorphic order passes to integral quotients.
+
+\subsection{Exterior assertions}
+
+For an input irreducible on all open subgroups at the chosen place, the true cusps just obtained stay cuspidal on towers. A first splitting would give a nontrivial finite self twist through the step. Good comparison would give that twist on the irreducible arithmetic system, contradicting Schur on the open kernel. A translated match between two cusps of the same rank would identify their endomorphism traces at good places, since a scalar and its reciprocal cancel. This is excluded by the hypothesis and Chebotarev. For a self tensor the normalized input is self-dual by the pairing. A unitary self twist has finite order by central characters, so is trivial by the same open-kernel argument. At any point of the right boundary absorb the imaginary translation into the line. The unique possible Rankin pole is then simple and occurs exactly when the corresponding twisted line has its simple Hecke pole. The quotient is a unit there. The remaining assertions follow from standard and Rankin nonvanishing on the right boundary, absolute convergence farther right, and reflection in the completed equation. Removing the line before induction keeps the calculation valid with every finite twist.
+
+\section{Threefolds of small third Betti number}
+
+Let \(X\) be a smooth projective Calabi--Yau threefold over a totally real field \(F\), with \(h^{3,0}=1\) and \(h^{2,1}=0\) or \(1\). In fact just these Hodge numbers in degree three suffice. Use (3.1) of \S{}3 with \(D=F\). Normalize the middle cohomology by dividing by the weight, so that good roots are divided by \(q^{3/2}\). Denote the result by \(V\). We take semisimplified global systems, and use the cohomological local parameters with their full monodromy. The theorem concerns relative prime averages and completed products with the fields and twists in (3.1).
+
+\subsection{No irreducibility needed for the equations}
+
+For \textbf{every} such \(X\) the products of \(V\), its exterior square, symmetric square and tensor square with the indicated twists have finite-order meromorphy and the completed equation (6.1). In rank four the same holds for
+\[
+      W=\wedge^2 V-1,\qquad V\otimes W,\qquad W^{\otimes2},
+                    \qquad \wedge^2 W,\qquad \operatorname{Sym}^2 W.     \tag{7.1}
+\]
+For two different threefolds one may also tensor one regular input from each. These inputs are \(V\), the primitive \(W\) when defined, and the positive symmetric powers of a rigid binary \(V\). The already formed tensor products in (7.1) are not additional regular inputs.
+
+Indeed the arithmetic third cohomology has weight three, symplectic multiplier \(c^3\) for inverse cyclotomic \(c\), and labelled weights \(0,3\) or \(0,1,2,3\). Use Poincar\'e duality, Deligne purity \cite{DelW} and the geometric comparison in \cite[{Corollary 2.3}]{PT}. In particular weight--monodromy holds for the original third cohomology. This ensures purity for its local data before semisimplification. For the four the arithmetic primitive exterior square has weight six and weights \(1,2,3,4,5\). The pairing line of weight label three has been removed once. The complement is orthogonal with multiplier \(c^6\). This regularity is the point of the threefold case. In rank two the arithmetic \(m\)-th symmetric power is regular with labels \(0,3,\ldots,3m\) and the sign and multiplier of weight \(3m\). Semisimplification preserves the good lists and the pairings, by duality on a self-dual filtration or a reductive Levi subgroup. The determinant at infinity for the primitive five is also immediate from its special orthogonal normalization. Strict purity for the actual cohomology follows from the cited corollary and its weight-monodromy conclusion. Tensor operations on pure Weil--Deligne parameters preserve purity, by tensoring their bounded normalized Weil and special linear actions.
+
+Now apply Theorem 6.1 to the regular inputs, including the constant line. Tensor square divided by exterior square gives the symmetric square. For (7.1) use
+\[
+                     \wedge^2 W=\operatorname{Sym}^2 V                 \tag{7.2}
+\]
+in rank four. This is the differential of the special symplectic to special orthogonal isogeny on the primitive five, with both adjoint representations identified using their forms. It holds for the full local parameters. In particular this argument does not invoke a general symmetric-square transfer on \(\mathrm{GL}_4\) or an automorphy theorem on repeated-weight systems.
+
+\subsection{Existence of the moments, even in the reducible case}
+
+Without native infinite twists, all first and second moments of the traces from the regular input list exist in each relative class. Here a second moment may use two different inputs. The following gives exact values in terms of finite analytic data from \S{}6, without identifying Galois constituents of an arbitrary mixed-field cusp.
+
+For a finite irreducible character \(\tau\) let \(d_Q(\tau)\) be the order of pole at one of the partial product for a chosen input or pair \(Q\) twisted by \(\tau\), zeros counted negatively. It is the signed sum in the two Brauer expansions of \S{}6 of the multiplicities of pairs of mutually dual unitary cusps on the inducing fields, incorporating each inducing line. A standard test uses the trivial second cusp. If \(g\) represents a relative class, the conditional mean of the trace of \(Q\) is
+\[
+                  \sum_\tau \overline{\tau(g)}\,d_Q(\tau).              \tag{7.3}
+\]
+
+To prove this, the normalized central characters of the initial automorphic cusps are trivial on the canonical positive real subgroup of id\`ele classes. Indeed each is polarized with the specified multiplier in the real case. More generally in the CM case conjugate duality after normalization forces the positive exponents to cancel, since conjugation fixes positive scalars. Equivalently use the pure arithmetic infinity types of the summands. In descending through a cyclic step the restriction of the central character by norm is already trivial on that subgroup, hence so is the original. On going up, even if a cusp splits, all resulting cusps are conjugate, so have the same exponent on positive scalars. Their product has exponent zero. This property therefore persists along all towers and with finite inducing lines. Thus no nonzero imaginary translate can give a dual match. By Rankin nonvanishing and the pole criterion the partial products are units at every other point of the line of one and the pole count is as stated. Divide by the corresponding integer power of the partial zeta function. The boundary prime argument of \S{}3.4 gives the unconditional mean against \(\tau\) equal to the integer order. For a class \(\mathcal C\) represented by \(g\), the coefficient of \(\tau\) in its indicator is \(|\mathcal C|\overline{\tau(g)}/|\Gamma|\). Division by the Chebotarev density leaves (7.3). This is a finite formula for each test and makes no claim of an effective algorithm for the automorphy fields.
+
+\subsection{Rigid threefolds}
+
+For \textbf{every} rigid threefold as above the normalized Frobenius classes have their full compact law with every relative condition. We use the compact group after similitude normalization and retain its component quotient. The possibilities on \(F\) are \(\mathrm{SU}(2)\) and the normalizer of its diagonal circle.
+
+For clarity, the binary cannot split into lines over the totally real field. Every geometric line there is a finite-order character times an integral norm power by the one-dimensional theorem of Serre \cite[{Chapters II--III}]{SeA} and the unit theorem. Its weight would be even. On a normal open subgroup a repeated character is impossible by the two distinct weights. If there is a splitting, the two lines are exchanged by an index-two quotient and each extends on its stabilizer in the original group by its action on the line. The ratio has infinite order by the weights. This gives the normalizer case. Include the quadratic in \(K\), regardless of signature. The ordered trace is that of a circle with its Haar law, by the Hecke prime theorem with finite weights. The normalized line has nontrivial angular infinity type since the original weight is three and its integral Hodge label differs from \(3/2\). Thus no nonzero power is finite times an imaginary norm power. In the other component every element has trace zero and is conjugate under the circle. The same calculation on restriction gives the actual subgroup, including the circle alone when the quadratic is contained in the counting field. One may also see this dichotomy in \cite[{Lemma 9.1.10}]{BCGP}.
+
+Otherwise the connected derived image contains \(\mathrm{SL}_2\), since a proper connected algebraic subgroup of the projective linear group in degree two is solvable. Each positive symmetric power remains irreducible on every open subgroup. The standard assertion of \S{}6 therefore annihilates every nonconstant symmetric character in every relative class. The compact law follows, giving the semicircle trace on \([-2,2]\). For two such rigid threefolds projectively inequivalent over every finite extension the full independent pair law holds in every relative class. The connected derived group is the product by the simple Lie algebra graph test, because a graph would give projective equivalence on an open subgroup. Hence all nonconstant products of symmetric characters have zero means by the tensor assertion of \S{}6, including either zero index by the standard assertion.
+
+\subsection{The four with full connected derived group}
+
+Assume now that at one coefficient prime the connected derived group on the four is \(\mathrm{Sp}_4\). It acts irreducibly on the four and the primitive five, also after finite change. Write the good characteristic polynomial in unitary normalization as
+\[
+                     1-tu+(b+1)u^2-tu^3+u^4.                            \tag{7.4}
+\]
+The two traces \(t,b\) have means zero and covariance the identity in \textbf{each} relative class. Indeed \(V,W,VW,V^2-1,W^2-1\) have the two exterior unit assertions of \S{}6 with all indicated twists, so all five prime means vanish. This also gives a unit for the symmetric square of the four by subtracting \(W\) from \(V^2-1\). It gives a unit for the symmetric square of the five after removing the invariant line, by (7.2). For a finite list with joint connected derived product of the corresponding symplectic groups the concatenated vector still has identity covariance. The different factors act distinctly on the endomorphism spaces. One can include independent rigid binary factors, with all their positive symmetric characters paired against either of the two coordinates. This is a moment theorem. It does not presume the full generic compact law.
+
+\subsection{A sharp consequence of these moments}
+
+For each sign the conditional lower natural density in every relative class is at least
+\[
+               \frac{21-6\sqrt6}{100}=0.06303\ldots .                    \tag{7.5}
+\]
+The optimization uses only the compact support and five mean identities. In particular it does not require another automorphic transfer.
+
+Write \(t=x+y\), \(b=1+xy\) for the two reciprocal-pair traces \(x,y\in[-2,2]\). Then \(2|t|\le3+b\) by multiplying \(2\pm x\) and \(2\pm y\). Take any subsequential limiting probability measure of the conditional prime samples on this compact set, with \(m\) the mean of \(|t|\). The five identities above give
+\[
+            2\le 3m+\sqrt{1-m^2},\qquad
+            m\ge m_0=(6-\sqrt6)/10.                                    \tag{7.6}
+\]
+Indeed multiply the pointwise inequality by \(|t|\) and center \(|t|\) against \(b\) before Cauchy. For \(m<2/3\) squaring gives the bound, and for larger \(m\) it already holds.
+
+Now take \(t_+=\max(t,0)\) or \(t_-=\max(-t,0)\). Each has mean \(m/2\). Since the mixed moment of \(t,b\) vanishes, each has the \textbf{same} pairing with \(b\), at most \(\sqrt{1-m^2}/2\). Hence
+\[
+       4\mathbb E(t_\pm^2)\le 3m+\sqrt{1-m^2},\qquad
+       \Pr(t_\pm>0)\ge\frac{m^2}{3m+\sqrt{1-m^2}}.                       \tag{7.7}
+\]
+The second inequality is Cauchy on the relevant half. The right side increases on \((0,1]\) by dividing the denominator by \(m^2\). At \(m_0\) it is \(m_0^2/2\), exactly (7.5). The strict sign sets are open, so passing from subsequential probabilities to lower densities is valid.
+
+For sharpness \textbf{from these data alone}, put mass \(m_0^2/2\) at each of the two points \((t,b)=(\pm1/m_0,2/m_0-3)\) and the remaining mass at \((0,-m_0/\sqrt{1-m_0^2})\). The nonzero points occur at \(x=2\), \(y=1/m_0-2\) and their simultaneous negatives. At the zero point use \(y=-x\) and \(x^2=1+m_0/\sqrt{1-m_0^2}\). All lie in the permitted square. The identity \(2-3m_0=\sqrt{1-m_0^2}\) gives mean zero and second moment one for \(b\), and symmetry gives the mixed moment. The trace has second moment one. No realization of this extremal measure by a variety is claimed.
+
+\section{The real sign and an ordinary spin model in dimension five}
+
+Let \(F\) be totally real and \(X/F\) a projective K3 surface of geometric Picard number 17. As in \S{}2 let \(V\) be the rank-five transcendental part of \(H^2(1)\), \(\delta=\det V\), \(W=\delta V\) and \(c\) inverse cyclotomic. The additional hypothesis for the potential automorphy argument will be
+\[
+              \operatorname{tr} W(s)=1
+          \quad\text{for every real conjugation }s.                      \tag{8.1}
+\]
+This Betti test is independent of the auxiliary prime. To evaluate it before Tate twisting, split the real transcendental space into the plane from \(H^{2,0}\oplus H^{0,2}\) and the three-dimensional real transcendental \((1,1)\)-space. Conjugation has trace zero and determinant \(-1\) on the plane. If its \(+1\)-eigenspace on the latter space has dimension \(a\), the total trace is \(2a-3\) and the determinant is \((-1)^a\). Tate twisting changes both signs in odd dimension and cancels in \(W\). Thus \(\operatorname{tr} W(s)=(-1)^a(2a-3)\), equal to one for \(a=1,2\) and to \(-3\) for \(a=0,3\). Condition (8.1) fails precisely when some real conjugation acts as a scalar on the transcendental \((1,1)\)-space.
+
+\subsection{A four on the ground field}
+
+By the dimension argument of \S{}2, the endomorphism field is rational. Indeed five has no proper divisor other than one, and dimension one over a totally real field is impossible. The special orthogonal system \(W\) has connected group \(\mathrm{SO}_5\). At one coefficient prime lift it into \(\mathrm{GSpin}_5=\mathrm{GSp}_4\) with Clifford norm \(c\chi\) for a finite character \(\chi\), by the construction of \S{}2.1. Over a finite extension killing the determinant of \(V\) the projective comparison is the usual Kuga--Satake comparison. After further finite restriction the four is an abelian cohomology summand. Its connected derived group is the full symplectic group by the central isogeny.
+
+Apply the idempotent construction of \S{}2.2 on \(F\) to the four, writing \(S\) for the resulting compatible system and enlarging the coefficients to include \(\chi\). The primitive exterior identity and pairing at the chosen prime propagate to each coefficient place. In fact good comparison and semisimplicity give
+\[
+                (\wedge^2 S)(c\chi)^{-1}=1\oplus W.                      \tag{8.2}
+\]
+Every member stays absolutely irreducible on every open subgroup by the corner dimension argument. The alternating pairing is therefore nondegenerate and unique up to scalar. Equation (8.2) also implies the full symplectic derived image at every coefficient place. The assertion concerns a coefficient summand of an abelian variety. It does not require the existence of an abelian surface over \(F\).
+
+At infinity \(S(s)\) has two eigenvalues of each sign. Indeed on the abelian factor complex conjugation exchanges the two Hodge types, commuting with its endomorphism projector on Betti cohomology. The equality transfers by comparison. Thus the exterior trace is \(-2\), and
+\[
+              1+\operatorname{tr} W(s)=-2/(c\chi)(s).                   \tag{8.3}
+\]
+Since \(c(s)=-1\), condition (8.1) is exactly total evenness of \(\chi\). The other possible trace is \(-3\). For that involution no lift of order two with multiplier minus one exists, since such a lift would have complementary Lagrangians of dimensions two and two and give trace one in (8.3). A totally real extension preserves the obstruction at that place. Twisting the spin lift by a character cannot change its multiplier on involutions.
+
+\subsection{Selection at split primes}
+
+Fix a finite Galois extension \(L/F\) killing \(\chi,\delta\) over which the Kuga--Satake comparison in \S{}8.1 holds and all geometric endomorphisms of the transcendental Kuga--Satake variety are defined. We may enlarge \(L\) freely in this section. There the first cohomology of that variety is four copies of the same spin module after coefficient extension, by the regular action on the even Clifford algebra in dimension five \cite[{Lemmas 4.2.20--21}]{Pat}. Hence at every good place of \(L\) the spin polynomial is a monic fourth root of a rational integral polynomial and is itself rational integral. This follows by uniqueness of the monic root and integrality of its roots. Compatibility extends the identity to all coefficient places. Its weights are one in the Weil convention, and its Hodge labels are \(0,0,1,1\) by the abelian comparison and (8.2).
+
+Choose a large rational \(p\) split completely in the normal closures of \(L\) and the coefficient field, away from all bad places. At each place of \(F\) above \(p\) the completion is unchanged on passing to \(L\). Write the polynomial on the spin module there as
+\[
+                 x^4-a x^3+b x^2-pa x+p^2.                              \tag{8.4}
+\]
+It is the good polynomial also for crystalline Frobenius by the abelian comparison. We can require simultaneously at all those places
+\[
+             p\nmid b,\qquad p\nmid(a^2-4b),\qquad a^2-b\ne p.           \tag{8.5}
+\]
+Indeed \(b/p\), \((a^2-4b)/p\) and \((a^2-b)/p\) are bounded in absolute value by purity. Failure puts one of these in a fixed finite set of integers. Over \(L\) they are values of regular trace functions on the connected similitude image, with division by the multiplier. This image contains the symplectic group and has surjective multiplier algebraically. On the special group, if the two reciprocal traces are \(x,y\), then \(a=x+y\) and \(b=2+xy\), so the three functions respectively become \(2+xy\), \((x-y)^2-8\) and \(x^2+xy+y^2-2\). All are nonconstant. Algebraic Chebotarev gives a density-zero exception for places of \(L\). Equivalently apply ordinary Chebotarev at increasing finite levels, since proper algebraic conditions on a compact analytic group with connected Zariski closure have Haar measure zero. At rational primes completely split in \(L\) each bad rational prime gives at least one degree-one exception of the same norm. Thus none of the three requirements costs positive density there. The first gives ordinary slopes and the second separates the two unit roots modulo \(p\) over the algebraic closure. We never require those roots to be in the prime field.
+
+For sufficiently large such \(p\) the spin image over \(L\) contains the full integral special symplectic group in a suitable lattice. To check this apply \cite[{Theorem 1.3(b), p. 1166}]{HL} to degree two of \(X\) over \(L\), enlarging \(L\) first to fix the divisors and have connected monodromy. The fixed divisors and Tate factor contribute only central scalars to this calculation. The pairing on \(S_p\) is definable over \(\mathbb Q_p\) at our split coefficient place by the one-dimensional intertwining space. The adjoint projection is exactly \(W\) and its simply connected covering group at split coefficients is \(\mathrm{Sp}_4\) by (8.2). The preimage of the projective Galois image is hyperspecial. In symplectic coordinates it is the stabilizer of a lattice self-dual up to scale. Indeed a hyperspecial subgroup stabilizes a lattice with perfect alternating form after scalar adjustment, equivalently the split integral symplectic model in a symplectic basis. The preimage consists of scalar multiples of elements of the spin image. Commutators remove the scalars. The integral symplectic group is perfect for \(p>5\) by elementary symplectic generation and commutation with torus units on each root. Hence it is contained in the spin image. Its natural residual action is irreducible, so every stable lattice is homothetic to this one by reduction after rescaling. In particular this applies to the whole \(F\)-image by taking any lattice stable under that compact group. The same conclusion over \(L\) holds after replacing \(F\) by a fixed intermediate in \(L\).
+
+\subsection{A polarized surface over the local field}
+
+\begin{stmt}[local surface]{Lemma 8.1}
+At each place selected in \S{}8.2 there is a principally polarized ordinary abelian surface over \(\mathbb Z_p\) whose first cohomology realizes the chosen spin lattice with its pairing. The two unramified unit characters have distinct reductions.
+\end{stmt}
+
+\begin{proof}
+Work at the chosen place with \(F_v=\mathbb Q_p\) and use the dual Tate-module convention for \(S\). By (8.5) the ordinary polynomial (8.4) is a surface Weil polynomial. For detail the Newton slopes are zero and one twice each. Its four roots are distinct, by the separation of the two unit roots and reciprocal pairing, and there are no real roots since a real Weil root has slope one half. In the Honda--Tate classification \cite[{Main Theorem}]{Hon}, \cite[{Theorem 1(i)--(ii)}]{TaH} each simple factor has Schur index one because the local slopes are integral and there are no real places. Thus the product realizes an ordinary abelian surface over \(\mathbb F_p\). The criterion \cite[{Theorem 1, p. 121}]{HMNR} for the polynomial \(x^4+a'x^3+bx^2+pa'x+p^2\) excludes a principal polarization in the entire isogeny class exactly when all three conditions hold, namely \((a')^2-b=p\), \(b<0\), and every prime dividing \(b\) is congruent to one modulo three. In (8.4) we have \(a'=-a\), so (8.5) excludes the first condition. Choose a principally polarized surface \(A_0\) in the class over \(\mathbb F_p\).
+
+For all sufficiently large split \(p\) the idempotent projecting the global abelian realization to \(S_p\) is integral at the chosen coefficient place. Over \(L\) and then \(\mathbb Z_p\) it cuts out a height-four ordinary \(p\)-divisible group \(G\) in covariant convention, with Tate module dual to the selected lattice. Indeed endomorphisms extend over good reduction and the projector is a \(p\)-adic linear combination of them, acting compatibly at each finite level. Slopes follow from the crystalline comparison and (8.4). The alternating pairing of multiplier \(c\) on cohomology gives a perfect alternating pairing of the dual lattice to the cyclotomic line after scaling. Alternation refers to the induced Weil pairing. The pairing extends to an isomorphism \(G\to G^\vee\) with the required antisymmetry.
+
+To see integrality, extend the lattice map by the projector and dual projector on the whole abelian Tate module and use the integral Tate homomorphism theorem of Faltings over \(L\). Here is the saturation argument if one starts with the rational theorem. If an integral linear combination of homomorphisms vanishes on \(p\)-torsion, the factorization through \([p]\) is unique and descends. Reducing a \(p\)-adic linear combination modulo \(p\) gives the same conclusion, so one can clear denominators successively. Endomorphisms extend across good reduction. Apply this argument to the inverse as well and compare compositions. Thus the pairing exists on the group itself, not just its isocrystal.
+
+Over the perfect residue field the ordinary group splits into its \'etale and multiplicative parts. Its \'etale lattice is determined by the unit polynomial of (8.4). More explicitly the order generated by Frobenius is the full \'etale quadratic algebra over \(\mathbb Z_p\) by (8.5), and the lattice is free of rank one over it, also in the split case. The same is true for \(A_0\). Identifying the two \'etale parts and using the inverse dual on the other parts matches the alternating pairings since both halves are isotropic. This works for any unit rescaling of the chosen pairing.
+
+Transport the deformation \(G\) and pairing across this special-fibre identification. By Serre--Tate deformation theory (\cite[{Theorem 1.2.1, p. 143}]{Kat}, in \emph{Surfaces alg\'ebriques}, Lecture Notes in Math. 868, 1981), applied over the successive Artin quotients, this lifts \(A_0\) with its principal polarization. The morphism lifts by the compatibility of the two pairings on the special fibre. It is a polarization since this can be checked on the geometric fibre, and the polarized formal lift algebraizes by formal existence with an ample bundle. For the lifted polarization \(\lambda\) write \(1\times\lambda\) for its graph map \(x\mapsto(x,\lambda(x))\). One can use the line bundle \((1\times\lambda)^*\mathcal P\), the pullback of the Poincar\'e bundle, which induces \(2\lambda\).
+
+Thus we have a principally polarized ordinary surface over \(\mathbb Z_p\) identifying its cohomological \(p\)-level with the chosen symplectic spin module. In the cohomological convention the ordinary filtration has an unramified plane with two characters distinct modulo \(p\) after unramified scalar extension. Its quotient is the dual plane twisted by \(c\). This is the \(p\)-distinguished weight-two ordinary condition \cite[{Definition 7.3.1}]{BCGP}. Splitting of the entire filtration in characteristic zero is unnecessary.
+\end{proof}
+
+\section{Two ordinary lifting steps for the spin representation}
+
+\begin{stmt}[rank five]{Theorem C, restated}
+Under (8.1) of \S{}8, for the transcendental \(V\) of a Picard-rank-17 K3 over a totally real field, the completed functions of
+\[
+              V,\quad V^{\otimes2},\quad
+              \wedge^2 V,\quad \operatorname{Sym}^2 V                    \tag{9.1}
+\]
+have meromorphic continuation and the exact equation (6.1) with all the field and twist choices (3.1), \(D=F\) there. For the tensor and symmetric squares remove the one invariant line with the same twist. Then all four products are units on both closed exteriors. In every relative class the normalized transcendental trace has mean zero and second moment one. In every relative class the oriented trace \(\operatorname{tr}(\delta V)\) has lower densities at least \(1/40\) for a positive value and \(1/24\) for a negative value. To transfer these bounds to \(\operatorname{tr} V\) one may refine by \(\delta\) and interchange the two signs where \(\delta=-1\). These are moment results, with no full five-dimensional distribution asserted.
+\end{stmt}
+
+\textbf{Reduction to a totally real field.}
+
+As in \S{}6.1, first resolve the finite test to lines over towers above totally real fields \(k/F\). Repeat \S{}8 over each \(k\), using its notation. Choose a single \(p\) for the entire test. The list of \(k\) is finite. Impose complete splitting in the compositum of all the indicated normal closures, remove the finite union of the density-zero exclusions of \S{}8.2 and take \(p\) large enough for all lattices. Thus every term uses the same local cohomological parameters, crystalline above \(p\), without inferring strict compatibility at bad places from a projector alone.
+
+For each \(k\) the spin system \(S\) has multiplier \(c\chi\). The field \(k_0\) cut out over \(k\) by \(\chi\) is totally real by (8.3), and abelian over \(k\). Include \(k_0\) in the fixed field \(L\) of \S{}8. On \(k_0\) the multiplier is \(c\) and the image modulo \(p\) contains the full special symplectic group by \S{}8.2. The cyclotomic multiplier is surjective since \(p\) splits completely. Hence the residual representation is vast and tidy by \cite[{Lemma 7.5.15}]{BCGP}. At every place of \(k_0\) above \(p\) use Lemma 8.1. Purity of \(S\) at every finite place follows from the abelian realization, \cite[{Proposition 2.8.1}]{BCGP}, and passage to a direct summand.
+
+For a residual prime \(\ell\), recall \cite[{Definitions 7.5.2, 7.5.6 and 7.5.11}]{BCGP}. An enormous image acts absolutely irreducibly, has vanishing first cohomology on the ten-dimensional adjoint module, and for each simple submodule of that module contains an element with four distinct eigenvalues fixing a nonzero vector in the submodule. The weakly enormous condition omits the cohomology requirement. A residual representation is vast if for all sufficiently large \(a\) its image over the field obtained by adjoining \(\zeta_{\ell^a}\) is enormous, or if these images are weakly enormous and the field cut out by the original adjoint representation does not contain \(\zeta_\ell\). A tidy image contains an element of nontrivial multiplier having no eigenvalue ratio equal to that multiplier.
+
+\subsection{Two sets of prescribed local data}
+
+We adapt the two changes of residual characteristic of \cite[{Lemma 9.2.7 and proof of Theorem 9.2.8, pp. 462--465}]{BCGP}. The target here is a representation. We have proved existence of a principally polarized surface at each \(p\)-place. We do not assume a global surface with this spin representation. For a finite Galois field to avoid at any stage we can take the joint normal closure over the current ground field of the residual, induced and cyclotomic data to be retained. Complete splitting at a specified rational prime refers to all places above it. In each use of \cite[{Proposition 3.1.1}]{BLGGT} the current starting field is Galois over \(k\) and we require the output Galois over \(k\) by the lower-field clause. Use the original completions in that proposition to preserve complete splitting.
+
+Use the symplectic \(p\)-module dual to the residual spin representation on \(k_0\). At the other prime the following fixed curves suffice:
+\[
+ J_0:y^2=x^3-x,\qquad J_*:y^2=x^3+1.
+\]
+Choose a rational prime \(q>16\), distinct from \(p\), split completely in the normal closure over the rationals of the compositum of \(k_0\), the residual \(p\)-field, \(\mathbb Q(i,\sqrt{-3})\), the two elliptic \(p\)-division fields and the splitting fields of all the polynomials (8.4). Avoid the finitely many primes causing root collisions or ratios \(p^{\pm1}\) among a reciprocal pair modulo \(q\). The exclusions are finite by separability and the common complex absolute value \(\sqrt p\). This is a Chebotarev choice. The spin \(p\)-module is trivial at the \(q\)-places, including its multiplier, and \(q\equiv 1\bmod p\).
+
+The two elliptic traces at \(q\) are congruent to two modulo \(p\). Thus both are nonzero, and the Hasse bound makes them prime to \(q\). This is the ordinary case of \cite[{Theorem 4.1 and Corollary 4.4}]{Wat}. Ordinarity also follows from Deuring's criterion since \(q\) splits in both CM fields. Their indicated complex multiplications reduce faithfully. The Frobenius fields are therefore the distinct imaginary quadratic fields above by the ordinary endomorphism calculation \cite{TaF}, \cite{Wat}. Thus their traces differ. They remain distinct modulo \(q\) since \(4\sqrt q<q\). In each quadratic polynomial the unit root reduces to the trace. Take the product of the two ordinary canonical lifts with its product polarization \cite[{\S{}\S{}1--2}]{Kat}, \cite[{p. 464}]{BCGP}. This identifies the \(p\)-level symplectically with the prescribed one because the modules are trivial with perfect alternating forms and rational \(\mu_p\). At \(q\) the connected and \'etale parts of the divisible groups split. In cohomological convention one obtains two split ordinary planes, each of determinant inverse cyclotomic, with unramified unit roots in \(\mathbb Z_q^\times\) whose reductions in \(\mathbb F_q\) are distinct. No unit-root splitting of a given global surface is being assumed.
+
+\subsection{Prescribed determinant and auxiliary levels}
+
+The auxiliary binary follows \cite[{Lemma 9.2.7 and Proposition 9.1.12}]{BCGP}. We give the determinant twist explicitly to match the two different local models while keeping the output Galois over \(k\).
+
+Take a totally real quadratic \(k_1/k_0\) split at all places above \(pq\) and disjoint from the avoidance field over \(k_0\) by ramification at a new place. It need not be Galois over \(k\). Use \(\bar\epsilon_q\) for the mod-\(q\) cyclotomic character. Write \(G=\mathrm{GL}_2(\mathbb F_q)\), \(S=\mathrm{SL}_2(\mathbb F_q)\), and \(d=\bar\epsilon_q^{-1}\). Over \(k_1\) take a faithful right regular linear space for \(G\) with the closed fixed loci of all nonidentity elements removed. Call it \(U\). On \(U/S\) twist Galois descent by right multiplication by a lift of \(d(\gamma)^{-1}\), well defined modulo \(S\). For a rational point over a field extension and a geometric lift \(u\) in \(U\), one has
+\[
+                        \gamma u=u r(\gamma),\qquad
+                        \det r(\gamma)=d(\gamma).                        \tag{9.2}
+\]
+The free action makes \(r\) a homomorphism, well defined up to \(S\)-conjugacy. Conversely every prescribed local \(r\) with this determinant gives local points by linear Galois descent for the twisted space and density of points in a nonempty Zariski open of affine space over the infinite local field. The resulting condition is open by finite \'etaleness and local constancy of the finite torsor (one can use the full \(G\)-torsor over \(U/G\)).
+
+Geometrically \(U\) is a nonempty open in affine space and the free quotient map to \(U/S\) is finite \'etale and surjective in characteristic zero. Hence the quotient is smooth and geometrically connected. The determinant twist becomes isomorphic to this quotient after scalar extension to an algebraic closure. Over that closure the restrictions of scalars below are products of the conjugate varieties, preserving both properties.
+
+At each \(p\)-place, take the unramified cohomological \(q\)-level of the local lift constructed in \S{}8.3. Its polynomial is (8.4) reduced modulo \(q\), because the special fibre is the selected surface over \(\mathbb F_p\). The four distinct eigenvalues in \(\mathbb F_q\) form two reciprocal pairs with multiplier \(p\). Each pair spans a perfect plane, since only partners can pair nontrivially. Prescribe these two unramified planes on the opposite places of \(k_1\). Above each \(q\)-place use the two split planes of \S{}9.1 instead. At infinity prescribe eigenvalues \(1,-1\). Local symplectic bases can be chosen independently. At an additional split place of norm one modulo \(q\) prescribe identity on one side and a nontrivial unipotent on the other. Prescribe a representative of each conjugacy class of \(G\) on one side of further split places, with the determinant matched by the residue norm. These places exist by Chebotarev since \(q\) splits completely in \(k_1\), so that \(k_1\) is disjoint from \(\mathbb Q(\zeta_q)\). A proper subgroup would miss a class by the derangement argument on its cosets.
+
+Apply \cite[{Proposition 3.1.1, p. 545}]{BLGGT} to the restriction of scalars from \(k_1\) to \(k_0\) of the twisted variety. Obtain \(k'/k_0\) totally real, Galois over \(k\), split at the prescribed places, avoiding \(k_1\) and the residual fields jointly. The specialization \(r\) over \(k_1 k'\) has full linear image. On the cyclotomic kernel its image is special linear by the determinant. Its conjugate is projectively distinct by the different Frobenius orders. Its induction to \(k'\) is vast and tidy by \cite[{Lemma 7.5.22, p. 400}]{BCGP}, since \(q>3\) splits completely, the two determinants agree and the indicated image condition holds.
+
+Over \(k'\) take the moduli space of principally polarized surfaces with their \(p\)-torsion identified symplectically with the prescribed \(p\)-module and their \(q\)-torsion with the dual of the induction. Equip the latter with the sum of the two alternating pairings, with multiplier cyclotomic. After choosing symplectic bases over an algebraic closure this is the full symplectic level-\(pq\) space with fixed pairings by the Chinese remainder theorem. It is smooth and geometrically connected \cite[{p. 464}]{BCGP}, also seen over the complex numbers from the connected Siegel upper half-space and the free principal level action. The points at \(p\) and \(q\) come from the two different local models above, imposing the open conditions of good distinguished ordinary reduction. At infinity the two signs of conjugation on each module give complementary Lagrangians, allowing symplectic identifications with the torsion of a real principally polarized surface.
+
+Apply \cite[{Proposition 3.1.1}]{BLGGT} again with splitting at \(pq\) and joint avoidance including \(k_1\), the spin residual, the induced residual and cyclotomic data. This gives a totally real \(B/k'\) Galois over \(k\) and a principally polarized surface \(A'/B\) with both levels. Retain the name \(r\) on \(Bk_1\). The full images, also on the cyclotomic kernels, persist by avoidance. The conjugate projective images stay inequivalent as well, since their joint record is preserved.
+
+\subsection{Lifting the auxiliary binary}
+
+In this subsection write \(\epsilon_l\) for the \(l\)-adic cyclotomic character and \(V,W\) temporarily for two auxiliary fields.
+
+The model for this step is \cite[{Proposition 9.1.11}]{BCGP}. We give the construction to retain simultaneous splitting and avoidance and the lower-field Galois condition for the later descents.
+
+Put \(C=Bk_1\). We need one further totally real extension \(B'/B\) Galois over \(k\), disjoint from the indicated finite data over \(B\), completely split over \(pq\), on which the binary \(r\) over \(CB'\) has a weight-zero ordinary cuspidal lift of trivial central character unramified above \(pq\). We give a direct construction that allows all the local conditions to be imposed at once.
+
+Take \(J_0:y^2=x^3-x\) over the rationals and a sufficiently large prime \(l\) different from \(p,q\), split in \(\mathbb Q(i)\) and the normal closure of \(C\). The curve is good ordinary at \(q,l\). Its residual \(l\) representation remains absolutely irreducible on \(G_{C(\zeta_l)}\). Over \(C(i)\) the two CM idempotents split \(J_0[l]\) into lines. At a place above \(l\) the completion is \(\mathbb Q_l\). By ordinary reduction the inertia characters on the two lines are cyclotomic and trivial, with the full mod-\(l\) cyclotomic image. Conjugating by the involution over \(C\) interchanges the two CM lines, giving the other diagonal subgroup. Products of these inertia elements therefore give the norm-one diagonal subgroup on the cyclotomic kernel. Its characters on the two lines are distinct since \(l>3\). For cohomology both characters are inverted. Also \(i\notin C(\zeta_l)\) since \(l\) splits in \(C\) and the cyclotomic extension is totally ramified there, whereas \(C(i)/C\) is unramified there. Thus the cyclotomic kernel contains an element exchanging the two lines.
+
+Over \(C\) take the modular curve parametrizing an elliptic curve \(J\) with symplectic identifications of its \(q\)-torsion with \(r^\vee\) and its \(l\)-torsion with \(J_0[l]\). The two pairings are fixed using the determinants. This is a smooth geometrically connected form of the open full-level modular curve with fixed Weil pairing, by the Chinese remainder theorem and the connected upper half-plane description. At infinity the identifications exist by the two real eigenspaces. At all places over \(p,q,l\) obtain points after a finite local Galois extension by taking \(J_0\) and trivializing the finite modules, imposing the open conditions of good ordinary reduction at \(q,l\).
+
+Here are the exact two fields used to impose splitting. By \cite[{Lemma A.2.1}]{BLGGT} over \(B\) choose a solvable Galois totally real \(U/B\) with local completions sufficiently large at \(p,q,l\) for \textbf{all} these points, and disjoint from the finite avoidance data including \(C\), all residual fields, \(J_0[l]\) and roots of unity of orders \(l,q\). Use the compositum of the finite local Galois closures over each \(B_v\) and trivial extensions at infinity. Take restriction of scalars from \(CU\) to \(B\) of the modular curve over \(CU\). At the specified places the resulting variety has points over \(B_v\) with the open conditions on all the factors. Apply \cite[{Proposition 3.1.1}]{BLGGT} over \(B\) with lower field \(k\), trivial local extensions at \(p,q,l,\infty\) and avoidance enlarged once more by \(U\). This yields \(B'\) as required for the fields, and a curve over \(UCB'\). The two fields
+\[
+                            V=CB',\qquad W=UV                            \tag{9.3}
+\]
+are totally real, \(W/V\) solvable Galois. The residual images used at \(q,l\), including on the respective cyclotomic kernels, are unchanged. No nonsolvable extension of an automorphic form has been taken.
+
+For clarity we detail the lifting down to \(V\).
+
+\begin{itemize}
+\tightlist
+\item
+  Over \(W\) the curve \(J\) is modular by \cite[{Theorem 4.2.1}]{BLGGT} at \(l\) using the CM seed \(J_0\). The latter is modular by quadratic induction. The two lifts are crystalline ordinary of weights zero and one, hence potentially diagonalizable. In using the CM formulation pass to a totally imaginary quadratic over \(W\) disjoint from the compositum of \(W(i)\) with the residual and cyclotomic fields over \(W\), split at the coefficient primes, and descend by \cite[{Lemma 2.2.2}]{BLGGT}. In particular the two CM lines of the seed remain exchanged, so its quadratic induction stays cuspidal. The polarizations are the alternating determinant pairings of totally odd multiplier. The residual restrictions remain irreducible, the dimension bound is at most two and \(l>7\). The same argument applies in the next use at \(q\). The compatible system of the curve now matches its Hilbert form also at \(q\) by good trace comparison and semisimplicity.
+\item
+  Apply \cite[{Theorem 2.2}]{AKT} to \(r|_{G_V}\) with determinant lift \(\epsilon_q^{-1}\). In their convention the determinant times cyclotomic must have finite order, here one. The residual is of S-type by total oddness and absolute irreducibility. It stays absolutely irreducible on the cyclotomic kernel by the special linear image. Since \(q>7\) the prime-five exception is absent. It is reducible locally at every \(q\)-place, as required for the ordinary option. Obtain a finitely ramified weight-zero lift potentially crystalline and ordinary there. Over \(W\) its residual agrees with the cohomology of \(J\). Both are potentially diagonalizable, the latter good ordinary at \(q\). \cite[{Theorem 4.2.1}]{BLGGT} as above makes this lift automorphic over \(W\). Solvable descent by \cite[{Lemma 2.2.2}]{BLGGT} gives a Hilbert cusp over \(V\) for the lift, still potentially ordinary and nonspecial at \(q\) by local compatibility. This use of descent concerns a given characteristic-zero representation.
+\item
+  Use \cite[{Proposition 3.1.5, Remark 3.1.6 and Corollary 3.1.7}]{Gee} in the dual convention of determinant cyclotomic. At \(q\) choose a crystalline ordinary component of trivial type, witnessed locally by lifting the two unramified characters in the ordinary pair as inverses and inserting cyclotomic on one. Here one can also exclude special lifts of trivial type directly. Both curves have rational two-torsion, hence even traces at \(q\). These traces satisfy \(0<|a_q|\le 2\sqrt q<q-1\). Thus the residual unit roots are not \(\pm1\), whereas a special lift with this determinant and trivial inertial type would have unramified factor of square one. At \(p\) take the unramified lift with prescribed determinant, at the other ramified places components through the preceding lift. Use all these places, infinity and all coefficient places in the ramification set. The ordinary hypothesis is supplied by the preceding form, and the coefficient prime splits completely. For the unramified requirement away from \(q\) choose \(q\) initially also excluding ratios \(p^{\pm1}\) between the two residual eigenvalues in each \(p\)-pair. This removes only finitely many \(q\) by the complex Weil bound. Thus trivial type there cannot be special, whose Frobenius ratio would be \(p^{\pm1}\). Dualizing back gives exactly the required lift. The prescribed local lift is needed here because potential good reduction alone does not imply good reduction.
+\end{itemize}
+
+\subsection{The two ordinary lifts}
+
+Put \(H=B'\). The field \(H/k\) is totally real Galois, contains \(k_0\) and remains completely split at \(p\) and \(q\). Use the quadratic \(V/H\) of (9.3). Start with the unitary quadratic induction of the Hilbert cusp of trivial central character \cite[{proof of Theorem 9.2.8, p. 464}]{BCGP}. The two ordered factors differ projectively even residually. Their determinant pairings give multiplier one, with the other coset exchanging the planes.
+
+For clarity we use the normalization of \cite[{Definition 9.1.8 and Theorem 8.4.1}]{BCGP}. Write \(\nu\) for the similitude. Twisting the unitary Siegel representation by \(|\nu|\) gives central character \(|\cdot|^2\) since \(\nu(zI)=z^2\), and twists its transfer to \(\mathrm{GL}_4\) by \(|\det|\). The comparison twist \(|\nu|^{-3/2}\) therefore leaves precisely \(|\det|^{-1/2}\) on the binary constituents. This gives the parallel weight-two witness with the required multiplier, the specified residual induction and two distinct ordinary unit roots modulo \(q\).
+
+We spell out the two applications of \cite[{Theorem 8.4.1, pp. 452--453}]{BCGP}.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  At \(q\) the target is the first cohomology of \(A'\). Its multiplier is inverse cyclotomic, the residual is vast and tidy, and the chosen local model gives distinguished weight-two ordinarity. The witness is the Hilbert induction. Its attachment is pure at every finite place by Hilbert purity and induction, as in \cite[{p. 464}]{BCGP}. The target is pure by \cite[{Proposition 2.8.1}]{BCGP}. We obtain an ordinary modular realization of the surface with all finite parameters.
+\item
+  At \(p\) the target is \(S_p\) on \(H\). It has the required multiplier and full residual group, preserved by the joint avoidance. Section 8 gives distinguished weight-two ordinarity and its abelian realization gives purity. The witness is now the form just obtained for \(A'\). Its \(p\)-attachment is the cohomology of \(A'\) by good comparisons and semisimplicity, hence is also pure. At every \(p\)-place the witness has unramified parameters by good reduction and the all-place matching at the first step. Its ordinary refinement follows from the two distinct unit roots as in \cite[{p. 464}]{BCGP}. The \(p\)-levels give the residual identification. This verifies the witness hypotheses before the second step. We obtain the ordinary modular four with the prescribed finite parameters, including at \(p\).
+\end{enumerate}
+
+Since the spin system is irreducible on every open subgroup, this is of general type and gives the cuspidal four as in \cite[{Lemma 8.3.2 and its proof}]{BCGP}. In that convention the finite comparison uses the Siegel twist by \(|\nu|^{-3/2}\) for the similitude \(\nu\). At infinity the spin parameter has two weight-two planes. We return to unitary normalization and to \(V,W\) for cohomology in the next section.
+
+\section{Descent and products of the oriented five}
+
+\subsection{Varying quadratics and cancelling the character}
+
+\begin{stmt}[descent of the five]{Lemma 10.1}
+For every solvable \(J\le\operatorname{Gal}(H/k)\) there is a single unitary cusp on \(h=H^J\) with the full local parameters of \(W_h\). It remains cuspidal with those parameters restricted on every tower over \(h\).
+\end{stmt}
+
+\noindent\textit{Proof.}\ We cannot assume a Galois attachment for an arbitrary descent of a nonregular five. Moreover \(\chi_h\) need not have a square root over \(h\). We first obtain the symplectic four over varying quadratic fields.
+
+Choose a totally real quadratic \(e/h\) split above \(p\) such that \(\chi_e\) is the square of a finite character \(\psi\), with \(\psi\) trivial above \(p\). We can demand disjointness from \(H\) and fixed residual data by ramification at a fresh place. The squaring sequence of the discrete roots of unity with trivial Galois action has kernel \(\mu_2\). The obstruction to a square root of \(\chi_h\) therefore lies in \(H^2(G_h,\mu_2)=\operatorname{Br}(h)[2]\). Only the kernel is identified with its usual Kummer module. Use local invariants and Brauer reciprocity \cite{AT}. It is zero at infinity by (8.1) and at \(p\) by splitting in \(k_0\). Prescribe any quadratic field at each remaining obstructed place. Restriction multiplies local invariants by two, giving zero. Weak approximation realizes all choices. A continuous square root in the discrete roots of unity is finite, and at \(p\) one corrects the local signs by a global quadratic character using weak approximation. This is the obstruction argument in \cite[{\S{}8.5}]{BCGP}. At any one specified finite place away from \(p\) \textbf{every} quadratic local field can be prescribed, including at two.
+
+Over \(He\) the twist \(S_p\psi^{-1}\) is modular. Indeed change the true four over \(H\) cyclically to \(He\), and twist by the indicated character, quadratic there. The four stays cuspidal by open irreducibility. The Siegel packet with these parameters exists by \cite[{Theorem 2.9.3}]{BCGP}, since the untwisted symplectic pole persists on quadratic change. For detail the exterior six upstairs contains the line by changing the isobaric exterior lift from \(H\) and using uniqueness. The line forces a pole already before identifying the other five, because no standard constituent can have a cancelling zero at one. Equality of the spin sums with the multiplier determines the symplectic parameter up to conjugacy. On self-dual isotypic blocks the multiplicity spaces with forms of the same sign are isometric over algebraically closed coefficients. On a pair of dual blocks use inverse duality.
+
+At \(p\) the fields are split and the twist is trivial. As in \S{}9.4 the unitary Siegel member is twisted by \(|\nu|\) before applying \cite[{Lemma 8.3.2}]{BCGP}, so its central character is \(|\cdot|^2\). Thus we can use the ordinary unramified member and the weight-two infinity packet, with the required multiplier in the normalization of \cite[{Lemma 8.3.2}]{BCGP}. Apply exactly that lemma over \(He/e\) to \(S_p\psi^{-1}\). The multiplier is \(c\), the image over \(He\) contains the residual special symplectic group by perfection, and surjectivity of the multiplier follows by splitting at \(p\). Irreducibility on all opens and the distinguished condition hold. We therefore have the strong four over \(e\) with the corrected multiplier. By (8.2) its normalized primitive five is \(W_e\). All identifications at infinity use the weight-one spin planes with multiplicity two. At \(p\) use crystalline comparison on the chosen split fibre. Elsewhere use the chosen \(p\)-adic Weil--Deligne comparison. In every case tensor operations on the full parameter give the orthogonal five.
+
+\subsection{The primitive cusp and its descent}
+
+For any of the symplectic fours just used with normalized multiplier one, take the all-place exterior lift by \cite[{Theorem 5.3.1}]{Ki} and \cite{Hen}, including the exceptional residue characteristics two and three. This is a unitary isobaric six. The symplectic pole gives one trivial line, of multiplicity one since the Rankin square has a simple pole and the two partial squares are nonzero on the line of one \cite[{Theorem 1.1}]{Sha}. At any point on the line of one absorb the imaginary shift into the twisting line. A self twist of the four has finite order by determinants and must be trivial by open irreducibility. Thus the partial Rankin square has no pole unless the resulting twist is trivial. Since both partial squares are nonzero there, the symmetric square is a unit in every case and no further line can occur in the exterior lift. These assertions persist on towers by cyclic change of the whole six.
+
+The primitive five cannot split as two plus three. Indeed its exterior square is the symmetric square of the four by the differential of the isogeny. Twisting by the inverse determinant of the putative two would give a pole on the left from that two, with the remaining standard three and Rankin product units there. On the right the symmetric square is a unit by dividing the Rankin square by the exterior product, using the same nonvanishing theorem. This proves cuspidality, with the true local parameters by cancellation. It stays cuspidal on towers by open irreducibility of \(W\).
+
+The cusp over \(e\) is invariant under its quadratic involution by the original good lists of \(W\). Among the two cyclic descents to \(h\) choose the one with trivial normalized determinant. This is possible and unique because the determinant is already trivial above and the rank is odd. For another such \(e'\) the two choices agree. Indeed change to \(ee'\), where both give the true cusp by the tower assertion. By cyclic fibres twice they differ by a character of the biquadratic quotient. Explicitly the discrepancy over \(e\) is quadratic through \(ee'/e\) and extends to \(h\) through this quotient. After that correction the remaining ambiguity is through \(e/h\). Trivial determinants kill it since the rank is five. Therefore a \textbf{single} cusp on \(h\) has the true restriction for every such local choice.
+
+At a finite place away from \(p\), every Weil element belongs to the Weil subgroup of some quadratic extension. The local square-class space has dimension at least two, so there is a nonzero quadratic character trivial on that element. Select that local extension above. Thus the two local characters of the Weil group times the auxiliary special linear group agree on every pair of elements. Frobenius-semisimplicity gives isomorphism, retaining monodromy. Places above \(p\) and real places are split from the start. This proves the all-place descent of \(W\) without requiring descent of any fixed spin realization to \(h\). \qed
+
+\subsection{The products}
+
+After any tower over \(h\) we have the true five. A standard product with any unitary line is an exterior unit. The tensor square with its invariant line removed is an exterior unit by the Rankin pole criterion and absence of self twists. In the exterior square of the five the partial product is nonzero on the right boundary by \cite[{Theorem 1.1}]{Sha}. It cannot have a pole there. After the quadratic change of \S{}10.1, or directly if split, it becomes the symmetric square of the corrected four, a unit there. In the nonsplit case the upper product is the product of the two lower twists differing by the quadratic line and neither can vanish. The symmetric square of the five with its line removed is now a unit by division.
+
+Use the global Langlands--Shahidi functional equations for twisted squares \cite[{Theorem 3.5(4), eq. 3.14, p. 290}]{Sh90}, \cite{Sh10}, and the finite-place comparison \cite[{Theorem 2.1, p. 644 and \S{}2.2}]{He23}, with the full line twist. At infinity use \cite[{Theorem 3.5(1), eq. 3.9, p. 289}]{Sh90} for the individual gamma factors. Compare \cite[{Theorem 1}]{Sh85} for the normalized local coefficient. The gamma factors expressing the partial equation are the ratios of the dual local factors at \(1-s\) and the original ones at \(s\), multiplied by the prescribed epsilon factors. Restoring those factors therefore gives (6.1), with no remaining scalar. The restored tempered local factors are units on the right boundary. Absolute convergence handles the open right exterior and reflection gives the opposite exterior for the completed products. Apply the two finite projections of \S{}6, remembering that \(V=\delta W\) and its squares are unchanged. For the oriented trace one can include \(\delta\) as a line from the ground.
+
+Finally the prime argument of Lemma 3.1 yields the two moments in each class. For the oriented five its trace is \(1+x+y\) with \(|x|,|y|\le2\). On any limiting measure the positive and negative parts have the same mean \(m\). Since their sizes are at most five and three, the second moment gives \(1\le8m\). Dividing by five or three gives the asserted lower densities, using the open half-lines.
+
+These bounds are sharp given just the first two moments and the interval \([-3,5]\). Put mass \(1/40\) at \(5\), mass \(1/24\) at \(-3\) and the remaining \(14/15\) at zero. The mean is \(5/40-3/24=0\) and the second moment is \(25/40+9/24=1\). All three traces occur in \(\mathrm{SO}(5)\) by the formula \(1+x+y\). This is a statement about the moment constraints alone.
+
+This proves Theorem C with the actual twists in (1.1). The construction does not remove the real obstruction in (8.3), and the two moments do not determine a distribution on the five-dimensional group.
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+
+\begin{thebibliography}{BLGGT}
+
+\bibitem[AC]{AC} J. Arthur and L. Clozel, \emph{Simple Algebras, Base Change, and the Advanced Theory of the Trace Formula}, Annals of Mathematics Studies 120, Princeton University Press, 1989.
+
+\bibitem[ACC]{ACC} P. B. Allen, F. Calegari, A. Caraiani, T. Gee, D. Helm, B. V. Le Hung, J. Newton, P. Scholze, R. Taylor and J. A. Thorne, Potential automorphy over CM fields, \emph{Annals of Mathematics} 197 (2023), 897--1113.
+
+\bibitem[AKT]{AKT} P. B. Allen, C. B. Khare and J. A. Thorne, Modularity of \(\mathrm{PGL}_2(\mathbb F_p)\)-representations over totally real fields, \emph{Proceedings of the National Academy of Sciences} 118 (2021), e2108064118.
+
+\bibitem[And]{And} Y. Andr\'e, On the Shafarevich and Tate conjectures for hyper-K\"ahler varieties, \emph{Mathematische Annalen} 305 (1996), 205--248.
+
+\bibitem[AT]{AT} E. Artin and J. Tate, \emph{Class Field Theory}, AMS Chelsea Publishing 366, 2009.
+
+\bibitem[BCGP]{BCGP} G. Boxer, F. Calegari, T. Gee and V. Pilloni, Abelian surfaces over totally real fields are potentially modular, \emph{Publications Math\'ematiques de l'IH\'ES} 134 (2021), 153--501, doi 10.1007/s10240-021-00128-2.
+
+\bibitem[BCZ]{BCZ} R. Beuzart-Plessis, P.-H. Chaudouard and M. Zydor, The global Gan--Gross--Prasad conjecture for unitary groups: the endoscopic case, \emph{Publications Math\'ematiques de l'IH\'ES} 135 (2022), 183--336.
+
+\bibitem[BH]{BH} A. I. Badulescu and G. Henniart, Shintani relation for base change: unitary and elliptic representations, in \emph{Advances in the Theory of Automorphic Forms and Their L-Functions}, Contemporary Mathematics 664, American Mathematical Society, 2016, 23--67.
+
+\bibitem[BLGGT]{BLGGT} T. Barnet-Lamb, T. Gee, D. Geraghty and R. Taylor, Potential automorphy and change of weight, \emph{Annals of Mathematics} 179 (2014), 501--609.
+
+\bibitem[CEJ]{CEJ} E. Costa, A.-S. Elsenhans and J. Jahnel, On the distribution of the Picard ranks of the reductions of a K3 surface, \emph{Research in Number Theory} 6 (2020), article 27.
+
+\bibitem[Ch]{Ch} F. Charles, On the Picard number of K3 surfaces over number fields, \emph{Algebra \& Number Theory} 8 (2014), 1--17.
+
+\bibitem[ChE]{ChE} F. Charles, Erratum to: The Tate conjecture for K3 surfaces over finite fields, \emph{Inventiones Mathematicae} 202 (2015), 481--485.
+
+\bibitem[ChT]{ChT} F. Charles, The Tate conjecture for K3 surfaces over finite fields, \emph{Inventiones Mathematicae} 194 (2013), 119--145.
+
+\bibitem[Co]{Co} J. W. Cogdell, \(L\)-functions and converse theorems for \(\mathrm{GL}_n\), in \emph{Automorphic Forms and Applications}, IAS/Park City Mathematics Series 12, American Mathematical Society, 2007, 95--177.
+
+\bibitem[Del]{Del} P. Deligne, Les constantes des \'equations fonctionnelles des fonctions \(L\), in \emph{Modular Functions of One Variable II}, Lecture Notes in Mathematics 349, Springer, 1973, 501--597.
+
+\bibitem[DelW]{DelW} P. Deligne, La conjecture de Weil II, \emph{Publications Math\'ematiques de l'IH\'ES} 52 (1980), 137--252.
+
+\bibitem[EJ]{EJ} A.-S. Elsenhans and J. Jahnel, Frobenius trace distributions for K3 surfaces, \emph{Journal of the Ramanujan Mathematical Society} 37 (2022), 385--409.
+
+\bibitem[Fa]{Fa} G. Faltings, Endlichkeitss\"atze f\"ur abelsche Variet\"aten \"uber Zahlk\"orpern, \emph{Invent. Math.} 73 (1983), 349--366. Erratum, 75 (1984), 381.
+
+\bibitem[FL]{FL} T. Finis and E. Lapid, On the analytic properties of intertwining operators I: global normalizing factors, \emph{Bulletin of the Iranian Mathematical Society} 43 (2017), 235--277.
+
+\bibitem[Gee]{Gee} T. Gee, Automorphic lifts of prescribed types, \emph{Mathematische Annalen} 350 (2011), 107--144.
+
+\bibitem[GrS]{GrS} N. Grbac and F. Shahidi, Endoscopic transfer for unitary groups and holomorphy of Asai \(L\)-functions, \emph{Pacific Journal of Mathematics} 276 (2015), 185--211.
+
+\bibitem[GS]{GS} S. Gelbart and F. Shahidi, Boundedness of automorphic \(L\)-functions in vertical strips, \emph{Journal of the American Mathematical Society} 14 (2001), 79--107.
+
+\bibitem[He23]{He23} G. Henniart, Correspondance de Langlands et facteurs \(\varepsilon\) des carr\'es ext\'erieur et sym\'etrique, \emph{Annales de la Facult\'e des Sciences de Toulouse}, s\'erie 6, 32 (2023), 639--653.
+
+\bibitem[Hen]{Hen} G. Henniart, Sur la fonctorialit\'e, pour \(\mathrm{GL}(4)\), donn\'ee par le carr\'e ext\'erieur, \emph{Mosc. Math. J.} 9 (2009), 33--45.
+
+\bibitem[HL]{HL} C. Y. Hui and M. Larsen, Maximality of Galois actions for abelian and hyper-K\"ahler varieties, \emph{Duke Mathematical Journal} 169 (2020), 1163--1207.
+
+\bibitem[HLTT]{HLTT} M. Harris, K.-W. Lan, R. Taylor and J. Thorne, On the rigid cohomology of certain Shimura varieties, \emph{Research in the Mathematical Sciences} 3 (2016), article 37.
+
+\bibitem[HMNR]{HMNR} E. W. Howe, D. Maisner, E. Nart and C. Ritzenthaler, Principally polarizable isogeny classes of abelian surfaces over finite fields, \emph{Mathematical Research Letters} 15 (2008), 121--127.
+
+\bibitem[Hon]{Hon} T. Honda, Isogeny classes of abelian varieties over finite fields, \emph{Journal of the Mathematical Society of Japan} 20 (1968), 83--95.
+
+\bibitem[HT]{HT} M. Harris and R. Taylor, \emph{The Geometry and Cohomology of Some Simple Shimura Varieties}, Annals of Mathematics Studies 151, Princeton University Press, 2001.
+
+\bibitem[Kat]{Kat} N. M. Katz, Serre--Tate local moduli, in \emph{Surfaces alg\'ebriques}, Lecture Notes in Mathematics 868, Springer, 1981, 138--202.
+
+\bibitem[Ki]{Ki} H. H. Kim, Functoriality for the exterior square of \(\mathrm{GL}_4\) and the symmetric fourth of \(\mathrm{GL}_2\), with appendices by D. Ramakrishnan and by H. H. Kim and P. Sarnak, \emph{Journal of the American Mathematical Society} 16 (2003), 139--183.
+
+\bibitem[Ko]{Ko} J. Korevaar, \emph{Tauberian Theory. A Century of Developments}, Grundlehren der mathematischen Wissenschaften 329, Springer, 2004.
+
+\bibitem[Mum]{Mum} D. Mumford, \emph{Abelian Varieties}, Oxford University Press, 1970.
+
+\bibitem[Pat]{Pat} S. Patrikis, \emph{Variations on a theorem of Tate}, Memoirs of the American Mathematical Society 258 (2019), no. 1238.
+
+\bibitem[PT]{PT} S. Patrikis and R. Taylor, Automorphy and irreducibility of some \(\ell\)-adic representations, \emph{Compositio Mathematica} 151 (2015), 207--229.
+
+\bibitem[SeA]{SeA} J.-P. Serre, \emph{Abelian \(\ell\)-Adic Representations and Elliptic Curves}, W. A. Benjamin, 1968.
+
+\bibitem[SeR]{SeR} J.-P. Serre, \emph{Linear Representations of Finite Groups}, Graduate Texts in Mathematics 42, Springer, 1977.
+
+\bibitem[Sh10]{Sh10} F. Shahidi, \emph{Eisenstein Series and Automorphic L-Functions}, American Mathematical Society Colloquium Publications 58, 2010.
+
+\bibitem[Sh85]{Sh85} F. Shahidi, Local coefficients as Artin factors for real groups, \emph{Duke Mathematical Journal} 52 (1985), 973--1007.
+
+\bibitem[Sh90]{Sh90} F. Shahidi, A proof of Langlands' conjecture on Plancherel measures; Complementary series for \(p\)-adic groups, \emph{Annals of Mathematics} 132 (1990), 273--330.
+
+\bibitem[Sha]{Sha} F. Shahidi, On non-vanishing of twisted symmetric and exterior square \(L\)-functions for \(\mathrm{GL}(n)\), \emph{Pacific Journal of Mathematics} 181 (1997), 311--322.
+
+\bibitem[Ta]{Ta} J. Tate, Number theoretic background, in \emph{Automorphic Forms, Representations and L-Functions}, part 2, Proceedings of Symposia in Pure Mathematics 33, American Mathematical Society, 1979, 3--26.
+
+\bibitem[TaF]{TaF} J. Tate, Endomorphisms of abelian varieties over finite fields, \emph{Inventiones Mathematicae} 2 (1966), 134--144.
+
+\bibitem[TaH]{TaH} J. Tate, Classes d'isog\'enie des vari\'et\'es ab\'eliennes sur un corps fini (d'apr\`es T. Honda), \emph{S\'eminaire Bourbaki}, 1968/69, Expos\'e 352 (1971), 95--110.
+
+\bibitem[Tan]{Tan} S. G. Tankeev, Surfaces of K3 type over number fields and the Mumford--Tate conjecture, I and II, \emph{Math. USSR-Izvestiya} 37 (1991), 191--208, and \emph{Izvestiya: Mathematics} 59 (1995), 619--646.
+
+\bibitem[TaU]{TaU} M. Tadi\'c, Classification of unitary representations in irreducible representations of general linear group (non-Archimedean case), \emph{Annales Scientifiques de l'\'Ecole Normale Sup\'erieure} 19 (1986), 335--382.
+
+\bibitem[Va]{Va} I. Varma, Local-global compatibility for regular algebraic cuspidal automorphic representations when \(\ell\ne p\), \emph{Forum of Mathematics, Sigma} 12 (2024), e21.
+
+\bibitem[Wat]{Wat} W. C. Waterhouse, Abelian varieties over finite fields, \emph{Annales Scientifiques de l'\'Ecole Normale Sup\'erieure} 2 (1969), 521--560.
+
+\bibitem[Zar]{Zar} Yu. G. Zarhin, Hodge groups of K3 surfaces, \emph{Journal f\"ur die reine und angewandte Mathematik} 341 (1983), 193--220.
+
+\item[] \textit{Historical attribution only.}
+
+\bibitem[Gu]{Gu} C. Gu, \emph{Potential Automorphy of K3 Surfaces with Large Picard Rank}, identifier 2512.04732, second version, 3 December 2026. Cited in \S{}1.3 solely to record the earlier announcement. No proof uses it.
+
+\end{thebibliography}
+
+\end{document}

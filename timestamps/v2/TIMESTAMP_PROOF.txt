@@ -11,7 +11,7 @@ Timestamp Status at a Glance
 - Proof Package Generated: 2026-12-23 13:50:53 UTC
 - Manifest (SHA256SUMS.txt) SHA-256: a8a2050b476af6fbfffeb1910efe49600a10c863d9ada46c17bae0a8e60f8bc1
 - RFC 3161 Trusted Timestamp (Instant UTC): VERIFIED — 2026-12-23 13:50:52 UTC (signed by DigiCert, serial 0xB4BD7AC7FD4464908B89602156FC67A6; verified locally with OpenSSL against system CA root bundle)
-- OpenTimestamps (Bitcoin Blockchain): Pending Bitcoin confirmation — submitted 2026-12-23 13:50 UTC (4 public Bitcoin calendar(s) committed; Bitcoin block inclusion typically completes in 1–2 hours; not yet Bitcoin-confirmed)
+- OpenTimestamps (Bitcoin Blockchain): Confirmed in Bitcoin block #981317 at 2026-12-23 15:06:02 UTC (block hash 00000000000000000000f6f691593b5877f0e4f1554dcc3bc6882e725949902d; cryptographically verified merkle root)
 
 Certified Files & Exact SHA-256 Fingerprints
 --------------------------------------------
@@ -23,8 +23,8 @@ Cryptographic Proof Files in This Folder
 ----------------------------------------
 - RFC 3161 (.tsr): SHA256SUMS.txt.tsr certifies SHA256SUMS.txt (SHA-256 a8a2050b476af6fbfffeb1910efe49600a10c863d9ada46c17bae0a8e60f8bc1) at 2026-12-23 13:50:52 UTC via DigiCert (http://timestamp.digicert.com), status: VERIFIED.
 - RFC 3161 (.tsr): k3_sato_tate_calabi_yau_threefolds_v2_frozen.pdf.tsr certifies k3_sato_tate_calabi_yau_threefolds_v2_frozen.pdf (SHA-256 a0795216bdc2121e24fcbd248887d444ed5ebd18d4dd569dfba79cec9d3901a7) at 2026-12-23 13:50:52 UTC via DigiCert (http://timestamp.digicert.com), status: VERIFIED.
-- OpenTimestamps (.ots): SHA256SUMS.txt.ots certifies SHA256SUMS.txt (SHA-256 a8a2050b476af6fbfffeb1910efe49600a10c863d9ada46c17bae0a8e60f8bc1) — Pending Bitcoin confirmation — submitted 2026-12-23 13:50 UTC (calendars: https://alice.btc.calendar.opentimestamps.org, https://bob.btc.calendar.opentimestamps.org, https://btc.calendar.catallaxy.com, https://finney.calendar.eternitywall.com).
-- OpenTimestamps (.ots): k3_sato_tate_calabi_yau_threefolds_v2_frozen.pdf.ots certifies k3_sato_tate_calabi_yau_threefolds_v2_frozen.pdf (SHA-256 a0795216bdc2121e24fcbd248887d444ed5ebd18d4dd569dfba79cec9d3901a7) — Pending Bitcoin confirmation — submitted 2026-12-23 13:50 UTC (calendars: https://alice.btc.calendar.opentimestamps.org, https://bob.btc.calendar.opentimestamps.org, https://btc.calendar.catallaxy.com, https://finney.calendar.eternitywall.com).
+- OpenTimestamps (.ots): SHA256SUMS.txt.ots certifies SHA256SUMS.txt (SHA-256 a8a2050b476af6fbfffeb1910efe49600a10c863d9ada46c17bae0a8e60f8bc1) — Confirmed in Bitcoin block #981317 at 2026-12-23 15:06:02 UTC (block 00000000000000000000f6f691593b5877f0e4f1554dcc3bc6882e725949902d).
+- OpenTimestamps (.ots): k3_sato_tate_calabi_yau_threefolds_v2_frozen.pdf.ots certifies k3_sato_tate_calabi_yau_threefolds_v2_frozen.pdf (SHA-256 a0795216bdc2121e24fcbd248887d444ed5ebd18d4dd569dfba79cec9d3901a7) — Confirmed in Bitcoin block #981317 at 2026-12-23 15:06:02 UTC (block 00000000000000000000f6f691593b5877f0e4f1554dcc3bc6882e725949902d).
 
 Public Links & Third-Party Web Archives
 ---------------------------------------

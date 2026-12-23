@@ -24,13 +24,15 @@
 \subjclass[2020]{Primary 11F80, 14J28; Secondary 11R45, 14J32}
 \keywords{Sato--Tate conjecture, K3 surfaces, Calabi--Yau threefolds, Frobenius distribution, potential automorphy, Kuga--Satake construction, Asai $L$-functions}
 
+\usepackage{xurl}
+\dimen\footins=9.2in
 \begin{document}
 
 \maketitle
 
 \begin{center}
 \vspace{-1.2\baselineskip}
-\footnotesize First version: December 17, 2026. This version: December 17, 2026.
+\footnotesize \href{https://doi.org/10.5281/zenodo.25321946}{December 17, 2026}\textsuperscript{\normalfont 1} \textperiodcentered{} \href{https://mathpreprints.org/AVMEC.OVXEX}{mathpreprints.org/AVMEC.OVXEX}
 \end{center}
 \vspace{0.5\baselineskip}
 
@@ -41,9 +43,17 @@ The laws hold over totally real or CM fields \(F\) as well, requiring the determ
 
 Over totally real fields we also prove full Chebotarev--Sato--Tate for rigid Calabi--Yau threefolds in these towers. For \(h^{2,1}=1\) we prove meromorphic continuation and completed twisted functional equations for \(H^3\), its primitive exterior square, their tensor products and symmetric squares, and compute class moments by pole orders. With full connected derived group \(\mathrm{Sp}_4\) the two normalized traces have mean zero and identity covariance. Each sign of the first has lower density at least \((21-6\sqrt6)/100\) in every class, sharp given these moments and the compact support.
 
-For K3 surfaces of rank 17 over totally real fields we construct an odd symplectic spin lift when every real conjugation has trace 1 on the determinant twist of the transcendental \(H^2(1)\). Trace \(-3\) obstructs such a lift. Under the trace-one condition we obtain completed twisted equations for the five and its tensor, exterior and symmetric squares, mean zero and second moment one, and lower densities \(1/40\) and \(1/24\) for positive and negative oriented trace. Key steps of the proofs are verified in Lean.\footnotemark
+For K3 surfaces of rank 17 over totally real fields we construct an odd symplectic spin lift when every real conjugation has trace 1 on the determinant twist of the transcendental \(H^2(1)\). Trace \(-3\) obstructs such a lift. Under the trace-one condition we obtain completed twisted equations for the five and its tensor, exterior and symmetric squares, mean zero and second moment one, and lower densities \(1/40\) and \(1/24\) for positive and negative oriented trace.\footnotemark[2]
 \end{abstract}
-\footnotetext{The full arithmetic theorems remain outside Lean 4. Given the stated character means, eventually nonempty samples and Weil trace bounds, Lean verifies the two trace laws and sign densities in Section 4.4. It also verifies the moments in (1.4). Given the moment identities and trace bounds, Lean proves lower bounds for the densities of the strict signs, sharp for probability measures on the stated supports. They are $(21-6\sqrt{6})/100$ for either sign in Theorem B and $1/40$ and $1/24$ for positive and negative oriented trace in Theorem C. Lean also verifies the trace calculations behind the obstruction in Section 8. The proofs were checked with lake comparator using nanoda 0.4.32. Lean source: \url{https://github.com/david44hello/paper_k3-sato-tate-calabi-yau-threefolds/tree/v1/lean}}
+{\renewcommand{\footnotesize}{\fontsize{5.8}{6.6}\selectfont}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://github.com/david44hello/paper_k3-sato-tate-calabi-yau-threefolds/tree/main/timestamps}{timestamp proofs} on GitHub):
+\leftmargini=2\labelsep\begin{itemize}\raggedright
+\item \textbf{2026-12-17, 21:42 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25321946}{doi:10.5281/zenodo.25321946} (latest \href{https://doi.org/10.5281/zenodo.25321945}{25321945}) $\cdot$ \href{https://github.com/david44hello/paper_k3-sato-tate-calabi-yau-threefolds/tree/v1}{GitHub v1} $\cdot$ \href{https://hexagonmath.org/2612.03677}{Hexagon 2612.03677}
+\item \textbf{2026-12-23, 13:50 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25567642}{doi:10.5281/zenodo.25567642} $\cdot$ \href{https://github.com/david44hello/paper_k3-sato-tate-calabi-yau-threefolds/tree/v2}{GitHub v2}
+\end{itemize}}
+\footnotetext[2]{\raggedright Lean~4 source: \url{https://github.com/david44hello/paper_k3-sato-tate-calabi-yau-threefolds/tree/v1/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32). 17 of 24 checked statements are proved unconditionally (the semicircle probability mass, moments in~(1.4), mean/variance/fourth moments, atom-free half-sign masses, and Chebyshev generating identities in~Section~4.4, the support inequality and sharp strict-sign measure lower bound in~Theorem~B and~Section~7.5, the support interval and sharp measure lower bounds 1/40 and 1/24 in~Theorem~C and~Section~10.3, and the real-sign Betti test and odd-lift trace obstruction in~Section~8), and 7 (the negative-component and positive-component trace laws and half-sign densities of~Theorem~A and~Section~4.4, the strict-sign lower density bound of~Theorem~B, and the oriented-trace strict-sign lower density bounds of~Theorem~C) are proved from Deligne's Weil bounds with trace parametrization together with unformalized character-mean vanishing and limit moment identities established in~Sections~3--4, 6--7.4, and~10.3 of this paper, additionally assuming eventually nonempty samples for the five~Section~4.4 trace-law and sign-density statements, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). The full arithmetic statements of~Theorems~A, B, and~C, etale cohomology, Galois representations, Kuga--Satake spin lifts, potential automorphy, automorphic L-functions, Langlands--Shahidi theory, and the Tate-conjecture reduction ranks are not formalized as stated.}
+}
+\setcounter{footnote}{2}
 
 \newpage
 \setcounter{tocdepth}{1}
@@ -703,7 +713,7 @@ These bounds are sharp given just the first two moments and the interval \([-3,5
 This proves Theorem C with the actual twists in (1.1). The construction does not remove the real obstruction in (8.3), and the two moments do not determine a distribution on the five-dimensional group.
 
 \section*{Acknowledgments}
-This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
 
 \begin{thebibliography}{BLGGT}
 

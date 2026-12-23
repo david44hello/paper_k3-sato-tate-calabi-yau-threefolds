@@ -1,27 +1,26 @@
 # Sato–Tate Conjecture Proved for K3 Surfaces of Picard Rank at Least 18 over the Rationals
 
-**Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Release:** `v1` (December 17, 2026)
-
-This repository contains the frozen manuscript (`v1`), public LaTeX source, and Lean 4 formalization companion (`lean/` and `comparator/`) for *Sato–Tate Conjecture Proved for K3 Surfaces of Picard Rank at Least 18 over the Rationals*.
+**Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
+**Version:** v2  
+**Permanent record:** https://mathpreprints.org/AVMEC.OVXEX  
+**Preprint (Zenodo, v2):** https://doi.org/10.5281/zenodo.25567642  
+**Zenodo (all versions):** https://doi.org/10.5281/zenodo.25321945  
+**Hexagon:** https://hexagonmath.org/2612.03677  
 
 ## Summary
 
-We prove the Sato–Tate conjecture for the transcendental cohomology of every projective K3 surface over `ℚ` of geometric Picard rank at least 18 (and over totally real or CM fields `F`, as well as joint Chebotarev–Sato–Tate laws in cyclic/nilpotent towers). For rank 18 with only scalar Hodge endomorphisms we obtain Haar equidistribution of full Frobenius conjugacy classes in `SO(4)` or `O(4)`, distinguishing the two spin factors. Over totally real fields we also prove full Chebotarev–Sato–Tate for rigid Calabi–Yau threefolds, establish meromorphic continuation and sharp strict-sign density bounds `(21 - 6√6)/100` for `h^{2,1} = 1` with connected derived group `Sp_4`, and for rank-17 K3 surfaces construct an odd symplectic spin lift under the trace-one condition with sharp oriented trace sign densities `1/40` and `1/24`.
+We prove the Sato–Tate conjecture for the transcendental cohomology of every projective K3 surface over `ℚ` of geometric Picard rank at least 18 (and over totally real or CM fields `F`, as well as joint Chebotarev–Sato–Tate laws in cyclic/nilpotent towers). For rank 18 with only scalar Hodge endomorphisms we obtain Haar equidistribution of full Frobenius conjugacy classes in `SO(4)` or `O(4)`, distinguishing the two spin factors. Over totally real fields we also prove full Chebotarev–Sato–Tate for rigid Calabi–Yau threefolds, establish meromorphic continuation and sharp strict-sign density bounds `(21 − 6√6)/100` for `h^{2,1} = 1` with connected derived group `Sp_4`, and for rank-17 K3 surfaces construct an odd symplectic spin lift under the trace-one condition with sharp oriented trace sign densities `1/40` and `1/24`.
 
 ## Repository Contents
 
-| Path | Description |
-| --- | --- |
-| `paper/k3_sato_tate_calabi_yau_threefolds_v1.pdf` | Frozen `v1` manuscript PDF (31 pages) |
-| `paper/k3_sato_tate_calabi_yau_threefolds.tex` | Public LaTeX source for `v1` |
-| `lean/` | Pure-Mathlib Lean 4 (`v4.35.0`) formalization (`K3SatoTate`, `17` unconditional `PROVED` + `7` conditional `PROVED GIVEN` = `24` mapped declarations across `10` `.lean` files, `0` custom axioms) |
-| `comparator/` | Sandboxed `lake comparator` challenge file (`Challenge.lean`), configuration (`comparator.json`), and verification guide (`nanoda 0.4.32`) |
-| `SHA256SUMS` | SHA-256 checksums for the manuscript, source, repository metadata, and frozen statement digest |
+- `paper/k3_sato_tate_calabi_yau_threefolds_v2.pdf` — Frozen `v2` manuscript PDF (31 pages).
+- `paper/k3_sato_tate_calabi_yau_threefolds_v2.tex` — Public LaTeX source for `v2`.
+- `lean/`, `comparator/` — Pure-Mathlib Lean 4 companion and `lake comparator` challenge harness (pinned at tag [`v1`](https://github.com/david44hello/paper_k3-sato-tate-calabi-yau-threefolds/tree/v1/lean), Apache License 2.0).
+- Earlier release: tag [`v1`](https://github.com/david44hello/paper_k3-sato-tate-calabi-yau-threefolds/tree/v1).
 
-## Lean 4 Verification Scope
+## Lean 4 Verification
 
-- **Scope (`17` unconditional `PROVED` + `7` conditional `PROVED GIVEN` = `24` mapped declarations, `0` custom axioms; Theorems A–C kept in paper):** Selected probability, moment, trace-law, and obstruction steps are verified in Lean 4 (`v4.35.0`, Mathlib `v4.35.0`) and checked with `lake comparator` using `nanoda 0.4.32`, including the moments in (1.4), the two trace laws and sign densities in Section 4.4 (given stated character means, eventually nonempty samples, and Weil bounds), the sharp strict-sign lower density bounds `(21 - 6√6)/100` (Theorem B) and `1/40`, `1/24` (Theorem C), and the Section 8 real-sign obstruction trace calculations. See [`lean/README.md`](lean/README.md), [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv), [`lean/WHAT_TO_READ.md`](lean/WHAT_TO_READ.md), and [`comparator/README.md`](comparator/README.md) for verification instructions and theorem-by-theorem mappings.
+Lean 4 source: https://github.com/david44hello/paper_k3-sato-tate-calabi-yau-threefolds/tree/v1/lean (checked with `lake comparator` using `nanoda` 0.4.32). 17 of 24 checked statements are proved unconditionally (the semicircle probability mass, moments in (1.4), mean/variance/fourth moments, atom-free half-sign masses, and Chebyshev generating identities in Section 4.4, the support inequality and sharp strict-sign measure lower bound in Theorem B and Section 7.5, the support interval and sharp measure lower bounds 1/40 and 1/24 in Theorem C and Section 10.3, and the real-sign Betti test and odd-lift trace obstruction in Section 8), and 7 (the negative-component and positive-component trace laws and half-sign densities of Theorem A and Section 4.4, the strict-sign lower density bound of Theorem B, and the oriented-trace strict-sign lower density bounds of Theorem C) are proved from Deligne's Weil bounds with trace parametrization together with unformalized character-mean vanishing and limit moment identities established in Sections 3–4, 6–7.4, and 10.3 of this paper, additionally assuming eventually nonempty samples for the five Section 4.4 trace-law and sign-density statements, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). The full arithmetic statements of Theorems A, B, and C, etale cohomology, Galois representations, Kuga–Satake spin lifts, potential automorphy, automorphic L-functions, Langlands–Shahidi theory, and the Tate-conjecture reduction ranks are not formalized as stated.
 
 ## How to Verify
 
